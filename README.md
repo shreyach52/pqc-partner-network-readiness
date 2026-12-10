@@ -2,7 +2,8 @@
 
 Quantum-readiness assessment, ranking and visualisation for a supplier network with incomplete evidence.
 
-- `engine/` Role A: stateless engine, synthetic test world, JSON/CSV loader, tests
+- `engine/` Role A: stateless engine, service layer (config, JSON, assumptions, what-if), loader, synthetic test world, tests
+- see `docs/engine_api.md` for the integration contract
 - `docs/` project plan PDF
 
 Run tests: `cd engine && python -m pytest -q`
