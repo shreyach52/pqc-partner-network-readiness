@@ -4,239 +4,800 @@
 <meta charset="utf-8">
 <title>Quantum-Readiness Network Map</title>
 <style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --border: #e3e7ee;
+    --text: #101828;
+    --muted: #667085;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --accent-soft: #eef2ff;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06);
+    --radius: 12px;
+  }
   * { box-sizing: border-box; }
+  html, body { height: 100%; }
   body {
     margin: 0;
-    padding: 16px;
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    font-size: 13px;
-    line-height: 1.4;
-    color: #111;
-    background: #fff;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
   }
-  h1 { font-size: 18px; margin: 0 0 4px 0; }
-  h2 { font-size: 14px; margin: 0 0 8px 0; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
-  h3 { font-size: 13px; margin: 10px 0 4px 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1 { font-size: 18px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: 18px; font-weight: 600; margin: 0; }
+  h3 { font-size: 14px; font-weight: 600; margin: 0; }
+
+  /* Top bar */
   .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; }
+  .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  /* Components */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .badge-low { background: #f2f4f7; color: #475467; border-color: #d0d5dd; }
+  .badge-med { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+  .badge-high { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+  }
+  .chip:hover { background: #f8fafc; color: var(--text); }
+  .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .chip-static { cursor: default; background: #f2f4f7; color: #344054; border-color: #e4e7ec; }
+  .chip-compat { background: #dcfce7; border-color: #bbf7d0; color: #15803d; }
+  .chip-needs { background: #fee2e2; border-color: #fecaca; color: #b91c1c; }
+  .chip-unknown { background: #f2f4f7; border-color: #d0d5dd; color: #475467; }
+
+  .btn {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 120ms ease, border-color 120ms ease;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: var(--card); color: var(--text); border-color: var(--border); }
+  .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-ghost { background: transparent; color: var(--muted); border-color: transparent; }
+  .btn-ghost:hover { background: #f2f4f7; color: var(--text); }
+  .btn-sm { font-size: 12px; padding: 4px 10px; border-radius: 6px; }
+
+  .seg {
+    display: inline-flex;
+    background: #f2f4f7;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg button {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background-color 120ms ease, color 120ms ease;
+    white-space: nowrap;
+  }
+  .seg button:hover { color: var(--text); }
+  .seg button.active {
+    background: var(--card);
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(16,24,40,.08);
+  }
+
+  .slider-wrap { display: inline-flex; align-items: center; gap: 8px; }
+  #zSlider { width: 100px; accent-color: var(--accent); cursor: pointer; }
+  #zLabel { font-size: 13px; font-weight: 600; min-width: 112px; }
+
+  /* Error bar */
+  .error-line {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 8px 16px 0;
+    padding: 8px 12px;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  /* Page container */
+  .shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px 8px;
+    gap: 10px;
+  }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat-card { padding: 10px 14px; }
+  .stat-label { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .stat-val { font-size: 22px; font-weight: 700; line-height: 1.2; margin: 2px 0; }
+  .stat-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Main 2-col area (60% / 40%) */
+  .main-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 12px;
+  }
+  @media (max-width: 1050px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* Map card */
+  .map-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .map-toolbar {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid #ccc;
-    margin-bottom: 12px;
-  }
-  .banner {
-    display: inline-block;
-    background: #fff8dc;
-    border: 1px solid #d6c37a;
-    padding: 3px 8px;
-    font-size: 12px;
-  }
-  .slider-box {
-    display: flex;
-    align-items: center;
     gap: 8px;
   }
-  .error-line {
-    color: #b00020;
-    background: #fdecea;
-    border: 1px solid #f5c2c7;
-    padding: 6px 10px;
-    margin-bottom: 10px;
+  .map-toolbar-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .search-input {
+    font: inherit;
+    font-size: 13px;
+    padding: 5px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 185px;
+    color: var(--text);
+    background: #f9fafb;
+  }
+  .map-stage {
+    position: relative;
+    flex: 1;
+    min-height: 300px;
+    background: #fcfcfd;
+    overflow: hidden;
+  }
+  #networkSvg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    user-select: none;
+  }
+  #networkSvg.dragging { cursor: grabbing; }
+  .zoom-controls {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    box-shadow: var(--shadow);
+  }
+  .map-tooltip {
+    position: absolute;
     display: none;
+    pointer-events: none;
+    background: #101828;
+    color: #fff;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    z-index: 15;
+    max-width: 240px;
+    box-shadow: 0 4px 12px rgba(16,24,40,.18);
   }
-  .grid {
+  .map-legend {
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .risk-ramp {
+    width: 84px;
+    height: 10px;
+    border-radius: 999px;
+    background: linear-gradient(to right, #22c55e, #a3e635, #facc15, #fb923c, #ef4444);
+    border: 1px solid var(--border);
+  }
+  .dashed-sample {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    border: 2px dashed #475467;
+    opacity: 0.55;
+    background: #94a3b8;
+  }
+  .tier-dots { display: inline-flex; align-items: center; gap: 3px; }
+  .tier-dots i { display: inline-block; border-radius: 50%; background: #667085; }
+
+  /* Right Tabs Card */
+  .tabs-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .tab-bar {
+    display: flex;
+    gap: 2px;
+    padding: 8px 10px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    flex-shrink: 0;
+  }
+  .tab-btn {
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 10px;
+    border: none;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 14px;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Priorities */
+  .priority-row {
     display: grid;
-    grid-template-columns: 320px 1fr 360px;
-    gap: 14px;
-    align-items: start;
+    grid-template-columns: 24px 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 9px 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: background-color 120ms ease, border-color 120ms ease;
   }
-  @media (max-width: 1100px) {
-    .grid { grid-template-columns: 1fr; }
+  .priority-row:hover { background: #f8fafc; }
+  .priority-row.selected-row { background: var(--accent-soft); border-color: var(--accent); }
+  .rank-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: #f2f4f7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #344054;
   }
-  .panel {
-    border: 1px solid #d0d0d0;
+  .selected-row .rank-num { background: var(--accent); color: #fff; }
+  .prio-title { font-weight: 600; font-size: 14px; }
+  .prio-action { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .prio-metrics { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .risk-inline { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+  .bar-track { width: 54px; height: 7px; background: #e4e7ec; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .why-box {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Ask Next cards */
+  .ask-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ask-prompt { font-weight: 600; font-size: 13px; }
+  .ask-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .dots { display: inline-flex; gap: 3px; align-items: center; }
+  .dot-on { width: 7px; height: 7px; border-radius: 50%; background: var(--text); }
+  .dot-off { width: 7px; height: 7px; border-radius: 50%; background: #d0d5dd; }
+
+  /* Forms, What-if, Sensitivity, Assumptions */
+  .form-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
     padding: 10px;
-    background: #fff;
+    background: #f9fafb;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 13px;
   }
-  table {
+  .form-inline input[type="number"] {
+    width: 64px;
+    padding: 4px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+  }
+  .stat-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .mini-stat {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #f9fafb;
+  }
+  .mini-stat .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .mini-stat .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+
+  .link-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+  }
+  .link-btn:hover { text-decoration: underline; }
+
+  table.clean {
     width: 100%;
     border-collapse: collapse;
     font-size: 12px;
-    margin-bottom: 8px;
+    margin-top: 8px;
+    border: 1px solid var(--border);
   }
-  th, td {
-    border: 1px solid #ddd;
-    padding: 4px 6px;
+  table.clean th, table.clean td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
     text-align: left;
-    vertical-align: top;
   }
-  th { background: #f5f5f5; font-weight: 600; }
-  tr.clickable { cursor: pointer; }
-  tr.clickable:hover { background: #f0f4ff; }
-  tr.selected-row { background: #e2ebff; font-weight: 600; }
-  button {
-    font: inherit;
-    padding: 4px 8px;
-    border: 1px solid #888;
-    background: #f5f5f5;
-    cursor: pointer;
+  table.clean th { background: #f9fafb; color: var(--muted); font-weight: 600; }
+  table.clean tbody tr:nth-child(even) { background: #f9fafb; }
+
+  .stab-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 44px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 13px;
   }
-  button:hover { background: #e8e8e8; }
-  input, select {
-    font: inherit;
-    padding: 3px 6px;
-    border: 1px solid #aaa;
-  }
-  .legend {
-    font-size: 11px;
-    color: #444;
-    margin-top: 6px;
+
+  /* Partner Slide-over Drawer */
+  .drawer {
+    position: fixed;
+    top: 53px;
+    right: 0;
+    bottom: 0;
+    width: min(410px, 100vw);
+    background: var(--card);
+    border-left: 1px solid var(--border);
+    box-shadow: -4px 0 16px rgba(16, 24, 40, .10);
+    z-index: 30;
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+    flex-direction: column;
+    transform: translateX(102%);
+    transition: transform 120ms ease;
   }
-  .legend span { display: inline-flex; align-items: center; gap: 4px; }
-  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #333; }
-  .prob-row { margin-bottom: 6px; }
-  .prob-label { font-size: 12px; margin-bottom: 2px; }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 16px 20px;
+  }
+  .sec-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
+  .callout {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--accent-soft);
+    border: 1px solid #c7d2fe;
+    color: #312e81;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .ev-banner {
+    display: none;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    color: #15803d;
+    font-size: 13px;
+    font-weight: 600;
+  }
   .prob-bar {
     display: flex;
-    height: 14px;
-    border: 1px solid #999;
-    width: 100%;
+    height: 18px;
+    border-radius: 6px;
+    overflow: hidden;
+    background: #e4e7ec;
+    margin: 4px 0 8px;
   }
-  .seg-vuln { background: #d9534f; }
-  .seg-trans { background: #f0ad4e; }
-  .seg-ready { background: #5cb85c; }
-  .status-msg {
-    margin-top: 6px;
-    padding: 5px 8px;
-    background: #edf7ed;
-    border: 1px solid #b7dfb9;
-    font-size: 12px;
-    display: none;
+  .prob-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #fff;
   }
   .form-grid {
     display: grid;
-    grid-template-columns: 80px 1fr;
-    gap: 6px;
+    grid-template-columns: 88px 1fr;
+    gap: 8px;
     align-items: center;
-    margin-top: 6px;
+    font-size: 13px;
   }
-  .bottom {
-    margin-top: 16px;
+  .form-grid select, .form-grid input {
+    font: inherit;
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+  }
+  ul.clean-list { margin: 4px 0 0 18px; padding: 0; font-size: 13px; }
+  ul.clean-list li { margin-bottom: 4px; }
+
+  /* Demo guide popover */
+  .demo-panel {
+    position: fixed;
+    top: 58px;
+    right: 16px;
+    width: min(390px, calc(100vw - 32px));
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    z-index: 40;
+    padding: 12px 14px;
+    display: none;
+    box-shadow: 0 8px 24px rgba(16,24,40,.14);
+  }
+  .demo-panel.open { display: block; }
+  .demo-step {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    grid-template-columns: 22px 1fr auto;
+    gap: 8px;
     align-items: start;
+    padding: 7px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
   }
-  @media (max-width: 1100px) {
-    .bottom { grid-template-columns: 1fr; }
+  .demo-step:last-child { border-bottom: none; }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #101828;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 50;
+    display: none;
+    box-shadow: 0 4px 12px rgba(16,24,40,.2);
   }
-  .tag {
-    display: inline-block;
-    padding: 1px 5px;
-    border: 1px solid #ccc;
-    font-size: 11px;
-    background: #f9f9f9;
+
+  .muted { color: var(--muted); }
+  .skeleton { color: var(--muted); font-size: 13px; padding: 12px 0; }
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 2px 16px 6px;
   }
-  .tag-needs { background: #fdecea; border-color: #e09; color: #900; }
-  .tag-compat { background: #edf7ed; border-color: #7b7; color: #161; }
-  ul.compact { margin: 4px 0 8px 18px; padding: 0; font-size: 12px; }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div>
+<header class="topbar">
+  <div class="brand">
     <h1>Quantum-Readiness Network Map</h1>
-    <span class="banner">Synthetic data, assumptions are expert judgement</span>
+    <span class="badge">Synthetic data</span>
   </div>
-  <div class="slider-box">
-    <label for="zSlider">Years until a quantum computer (central estimate):</label>
-    <input id="zSlider" type="range" min="5" max="30" step="1" value="15">
-    <strong id="zLabel">15 yrs (7.5–24.0)</strong>
-    <button id="resetBtn" type="button">Reset data</button>
+  <div class="top-controls">
+    <div class="seg" role="group" aria-label="Quantum timeline presets">
+      <button type="button" class="preset-btn" data-z="8">Pessimistic 8 yrs</button>
+      <button type="button" class="preset-btn active" data-z="15">Central 15 yrs</button>
+      <button type="button" class="preset-btn" data-z="25">Optimistic 25 yrs</button>
+    </div>
+    <div class="slider-wrap">
+      <input id="zSlider" type="range" min="5" max="30" step="1" value="15" aria-label="Years until quantum computer">
+      <span id="zLabel">15 yrs (7.5–24.0)</span>
+    </div>
+    <button id="demoBtn" type="button" class="btn btn-secondary btn-sm">Demo guide</button>
+    <button id="resetBtn" type="button" class="btn btn-ghost btn-sm">Reset</button>
   </div>
+</header>
+
+<div id="errorLine" class="error-line" role="alert">
+  <span id="errorText"></span>
+  <button type="button" id="errorDismiss" class="btn btn-ghost btn-sm" aria-label="Dismiss error">&times;</button>
 </div>
 
-<div id="errorLine" class="error-line"></div>
-
-<div class="grid">
-  <!-- LEFT COLUMN -->
-  <div class="panel">
-    <h2>Top 5 Priority Partners</h2>
-    <table>
-      <thead>
-        <tr><th>#</th><th>Partner</th><th>Risk</th><th>Conf</th><th>Recommended Action</th></tr>
-      </thead>
-      <tbody id="top5Body"></tbody>
-    </table>
-
-    <h2>Ask Next (Highest Uncertainty Reduction)</h2>
-    <table>
-      <thead>
-        <tr><th>Partner</th><th>Evidence</th><th>dU</th><th>Effort</th><th></th></tr>
-      </thead>
-      <tbody id="askNextBody"></tbody>
-    </table>
-  </div>
-
-  <!-- CENTER COLUMN -->
-  <div class="panel">
-    <h2>Supplier Network Map</h2>
-    <svg id="networkSvg" viewBox="0 0 560 560" width="100%" style="max-height:560px; border:1px solid #eee;"></svg>
-    <div class="legend">
-      <span>Rings: Tier 1 (inner), Tier 2 (mid), Tier 3 (outer)</span>
-      <span><i class="swatch" style="background:hsl(120,75%,45%)"></i> Low risk</span>
-      <span><i class="swatch" style="background:hsl(60,75%,45%)"></i> Medium risk</span>
-      <span><i class="swatch" style="background:hsl(0,75%,45%)"></i> High risk</span>
-      <span><i class="swatch" style="background:#999; opacity:0.5; border-style:dashed;"></i> Low confidence (&lt;0.35)</span>
-      <span>Dark outline: selected &amp; direct dependents</span>
+<main class="shell">
+  <section class="kpi-strip" aria-label="Key metrics">
+    <div class="card stat-card">
+      <div class="stat-label">Partners monitored</div>
+      <div class="stat-val" id="kpiTotal">Loading...</div>
+      <div class="stat-sub">Active partners in supply-chain graph</div>
     </div>
-  </div>
+    <div class="card stat-card">
+      <div class="stat-label">High-risk partners</div>
+      <div class="stat-val" id="kpiHigh">Loading...</div>
+      <div class="stat-sub" id="kpiHighSub">Top risk quintile across network</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-label">Average confidence</div>
+      <div class="stat-val" id="kpiConf">Loading...</div>
+      <div class="stat-sub">Mean evidence certainty (0 to 1)</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-label">Partners with no evidence</div>
+      <div class="stat-val" id="kpiNoEv">Loading...</div>
+      <div class="stat-sub">Confidence below 0.05 (priors only)</div>
+    </div>
+  </section>
 
-  <!-- RIGHT COLUMN -->
-  <div class="panel">
-    <h2>Selected Partner</h2>
-    <div id="partnerCard">Select a partner from the map or table.</div>
+  <section class="main-grid">
+    <!-- LEFT: Network Map Card -->
+    <div class="card map-card">
+      <div class="map-toolbar">
+        <div class="map-toolbar-row">
+          <input id="mapSearch" class="search-input" list="partnerSearchList" placeholder="Search partner id or name..." aria-label="Search partner">
+          <datalist id="partnerSearchList"></datalist>
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="top5">Top 5</button>
+          <button type="button" class="chip" data-filter="lowconf">Low confidence</button>
+          <button type="button" class="chip" data-filter="deprisk">Has dependents at risk</button>
+        </div>
+        <div class="map-toolbar-row">
+          <div class="seg" role="group" aria-label="Map layout">
+            <button type="button" class="layout-btn active" data-layout="force">Force</button>
+            <button type="button" class="layout-btn" data-layout="rings">By tier rings</button>
+          </div>
+          <label style="font-size:12px; display:inline-flex; align-items:center; gap:4px; color:var(--muted); cursor:pointer;">
+            <input id="showAllLabels" type="checkbox"> Show all labels
+          </label>
+        </div>
+      </div>
+      <div class="map-stage" id="mapStage">
+        <svg id="networkSvg" viewBox="0 0 560 440"></svg>
+        <div class="zoom-controls">
+          <button type="button" id="zoomInBtn" class="btn btn-ghost btn-sm" aria-label="Zoom in">+</button>
+          <button type="button" id="zoomOutBtn" class="btn btn-ghost btn-sm" aria-label="Zoom out">&minus;</button>
+          <button type="button" id="zoomFitBtn" class="btn btn-ghost btn-sm">Fit</button>
+        </div>
+        <div id="mapTooltip" class="map-tooltip"></div>
+      </div>
+      <div class="map-legend">
+        <span class="legend-item"><span>Low</span><span class="risk-ramp"></span><span>High risk</span></span>
+        <span class="legend-item"><span class="dashed-sample"></span><span>Low confidence (&lt;0.35)</span></span>
+        <span class="legend-item">
+          <span class="tier-dots"><i style="width:12px;height:12px;"></i><i style="width:9px;height:9px;"></i><i style="width:6px;height:6px;"></i></span>
+          <span>Size = tier (1 largest)</span>
+        </span>
+      </div>
+    </div>
+
+    <!-- RIGHT: Tabbed Analysis Card -->
+    <div class="card tabs-card">
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="priorities" role="tab">Priorities</button>
+        <button type="button" class="tab-btn" data-tab="asknext" role="tab">Ask next</button>
+        <button type="button" class="tab-btn" data-tab="whatif" role="tab">What-if</button>
+        <button type="button" class="tab-btn" data-tab="sensitivity" role="tab">Sensitivity</button>
+        <button type="button" class="tab-btn" data-tab="assumptions" role="tab">Assumptions</button>
+      </div>
+      <div class="tab-body">
+        <div id="tab-priorities" class="tab-pane active">
+          <div id="top5Body"><div class="skeleton">Loading...</div></div>
+          <div class="why-box">
+            <strong>Why these five?</strong> Ranked by exposure: record lifetime + migration time vs. the quantum timeline, weighted by how many critical flows depend on the partner.
+          </div>
+        </div>
+
+        <div id="tab-asknext" class="tab-pane">
+          <div id="askNextBody"><div class="skeleton">Loading...</div></div>
+        </div>
+
+        <div id="tab-whatif" class="tab-pane">
+          <div class="form-inline">
+            <span>Tiers:
+              <label><input type="checkbox" class="wi-tier" value="1" checked> 1</label>
+              <label><input type="checkbox" class="wi-tier" value="2"> 2</label>
+              <label><input type="checkbox" class="wi-tier" value="3"> 3</label>
+            </span>
+            <label>Deadline (yrs): <input id="wiDeadline" type="number" value="5" min="0" step="0.5"></label>
+            <label>Compliance: <input id="wiCompliance" type="number" value="0.8" min="0" max="1" step="0.1"></label>
+            <button id="wiBtn" type="button" class="btn btn-primary btn-sm">Run</button>
+          </div>
+          <div id="wiResult" class="muted">Configure a mandate above and press Run to simulate impact.</div>
+        </div>
+
+        <div id="tab-sensitivity" class="tab-pane">
+          <div class="form-inline" style="justify-content:space-between;">
+            <span class="muted">Test top-5 ranking stability under &plusmn;30% perturbation.</span>
+            <button id="sensBtn" type="button" class="btn btn-primary btn-sm">Run Sensitivity</button>
+          </div>
+          <div id="sensResult" class="muted">Press Run Sensitivity to check top-5 stability.</div>
+        </div>
+
+        <div id="tab-assumptions" class="tab-pane">
+          <div class="form-inline" style="justify-content:space-between;">
+            <span class="muted"><strong>All values are expert judgement, not learned from real data.</strong></span>
+            <button id="assumpBtn" type="button" class="btn btn-secondary btn-sm">Refresh</button>
+          </div>
+          <div id="assumpResult"><div class="skeleton">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  Synthetic data. Assumptions are expert judgement. Not validated on real supply chains.
+</footer>
+
+<!-- Partner Slide-Over Drawer -->
+<aside id="partnerDrawer" class="drawer" aria-label="Partner details">
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawerTitle">Partner assessment</h2>
+      <div id="drawerSub" class="muted" style="font-size:12px;"></div>
+    </div>
+    <button id="drawerClose" type="button" class="btn btn-ghost btn-sm" aria-label="Close drawer">&times;</button>
   </div>
+  <div id="partnerCard" class="drawer-body">
+    <div class="skeleton">Select a partner to view details.</div>
+  </div>
+</aside>
+
+<!-- Demo Guide Panel -->
+<div id="demoPanel" class="card demo-panel" role="dialog" aria-label="Demo guide">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+    <h3>Demo guide</h3>
+    <button id="demoClose" type="button" class="btn btn-ghost btn-sm" aria-label="Close demo guide">&times;</button>
+  </div>
+  <div class="demo-step"><strong>1.</strong><span>Show the full network and low-confidence dashed nodes.</span><button type="button" class="btn btn-secondary btn-sm demo-go" data-step="1">Go</button></div>
+  <div class="demo-step"><strong>2.</strong><span>Shift the quantum timeline to Pessimistic (8 yrs) to see urgency rise.</span><button type="button" class="btn btn-secondary btn-sm demo-go" data-step="2">Go</button></div>
+  <div class="demo-step"><strong>3.</strong><span>Inspect the top-ranked priority partner in the slide-over drawer.</span><button type="button" class="btn btn-secondary btn-sm demo-go" data-step="3">Go</button></div>
+  <div class="demo-step"><strong>4.</strong><span>Switch to Ask next to see which evidence reduces uncertainty most.</span><button type="button" class="btn btn-secondary btn-sm demo-go" data-step="4">Go</button></div>
+  <div class="demo-step"><strong>5.</strong><span>Focus the Add evidence form to record new attestation or scan data.</span><button type="button" class="btn btn-secondary btn-sm demo-go" data-step="5">Go</button></div>
+  <div class="demo-step"><strong>6.</strong><span>Highlight the selected partner's dependents and upstream links on the map.</span><button type="button" class="btn btn-secondary btn-sm demo-go" data-step="6">Go</button></div>
+  <div class="demo-step"><strong>7.</strong><span>Run a What-if mandate to measure risk reduction and breakage.</span><button type="button" class="btn btn-secondary btn-sm demo-go" data-step="7">Go</button></div>
 </div>
 
-<div class="bottom">
-  <div class="panel">
-    <h2>What-if Mandate</h2>
-    <div style="margin-bottom:8px;">
-      Tiers:
-      <label><input type="checkbox" class="wi-tier" value="1" checked> 1</label>
-      <label><input type="checkbox" class="wi-tier" value="2"> 2</label>
-      <label><input type="checkbox" class="wi-tier" value="3"> 3</label>
-      &nbsp; Deadline (yrs): <input id="wiDeadline" type="number" value="5" min="0" step="0.5" style="width:55px;">
-      &nbsp; Compliance: <input id="wiCompliance" type="number" value="0.8" min="0" max="1" step="0.1" style="width:55px;">
-      <button id="wiBtn" type="button">Run What-if</button>
-    </div>
-    <div id="wiResult">Click "Run What-if" to simulate a mandate.</div>
-  </div>
-
-  <div class="panel">
-    <h2>Sensitivity Analysis</h2>
-    <div style="margin-bottom:8px;">
-      <button id="sensBtn" type="button">Run Sensitivity</button>
-    </div>
-    <div id="sensResult">Click "Run Sensitivity" to check top-5 stability.</div>
-  </div>
-
-  <div class="panel">
-    <h2>Model Assumptions</h2>
-    <div style="margin-bottom:8px;">
-      <button id="assumpBtn" type="button">Show Assumptions</button>
-    </div>
-    <div id="assumpResult">Click "Show Assumptions" to inspect priors, tau, scenario, and likelihoods.</div>
-  </div>
-</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 const ACTION_TEXT = {
@@ -256,31 +817,25 @@ const LIK_VALUES = {
   "questionnaire:sig": ["classical", "migrating", "pqc"]
 };
 
+const RISK_RAMP = [
+  [34, 197, 94],   // #22c55e
+  [163, 230, 53],  // #a3e635
+  [250, 204, 21],  // #facc15
+  [251, 146, 60],  // #fb923c
+  [239, 68, 68]    // #ef4444
+];
+
 let networkData = null;
+let askNextData = [];
 let selectedId = null;
+let hoveredId = null;
 let lastEvidenceMsg = "";
-
-function scenarioQuery() {
-  const mode = Number(document.getElementById("zSlider").value);
-  const zMin = +(0.5 * mode).toFixed(2);
-  const zMax = +(1.6 * mode).toFixed(2);
-  return `z_min=${zMin}&z_mode=${mode}&z_max=${zMax}`;
-}
-
-function showError(msg) {
-  const el = document.getElementById("errorLine");
-  if (!msg) { el.style.display = "none"; el.textContent = ""; }
-  else { el.style.display = "block"; el.textContent = msg; }
-}
-
-async function apiFetch(url, options) {
-  const res = await fetch(url, options);
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    throw new Error(data.detail || `Request failed (${res.status})`);
-  }
-  return data;
-}
+let mapLayout = "force";
+let mapFilter = "all";
+let forcePos = {};
+let forceKey = "";
+let viewBox = { x: 0, y: 0, w: 560, h: 440 };
+let toastTimer = null;
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, c => ({
@@ -288,149 +843,416 @@ function esc(s) {
   }[c]));
 }
 
-function riskColor(risk) {
-  const r = Math.max(0, Math.min(1, Number(risk) || 0));
-  const hue = Math.round((1 - r) * 120);
-  return `hsl(${hue}, 75%, 45%)`;
+function scenarioQuery() {
+  const mode = Number(document.getElementById("zSlider").value);
+  return `z_min=${+(0.5 * mode).toFixed(2)}&z_mode=${mode}&z_max=${+(1.6 * mode).toFixed(2)}`;
 }
 
-function renderTop5() {
-  const tbody = document.getElementById("top5Body");
-  const partnerMap = Object.fromEntries(networkData.partners.map(p => [p.id, p]));
-  tbody.innerHTML = networkData.top5.map((pid, idx) => {
+function showError(msg) {
+  const el = document.getElementById("errorLine");
+  const txt = document.getElementById("errorText");
+  if (!msg) { el.style.display = "none"; txt.textContent = ""; }
+  else { el.style.display = "flex"; txt.textContent = msg; }
+}
+document.getElementById("errorDismiss").onclick = () => showError("");
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 3800);
+}
+
+async function apiFetch(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `Request failed (${res.status})`);
+  return data;
+}
+
+function riskColor(risk) {
+  const t = Math.max(0, Math.min(1, Number(risk) || 0)) * (RISK_RAMP.length - 1);
+  const i = Math.min(RISK_RAMP.length - 2, Math.floor(t));
+  const f = t - i;
+  const a = RISK_RAMP[i], b = RISK_RAMP[i + 1];
+  const rgb = [0, 1, 2].map(k => Math.round(a[k] + (b[k] - a[k]) * f));
+  return `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+}
+
+function confBadgeHtml(c) {
+  const v = Number(c) || 0;
+  if (v < 0.35) return `<span class="badge badge-low">Low ${v.toFixed(2)}</span>`;
+  if (v < 0.70) return `<span class="badge badge-med">Med ${v.toFixed(2)}</span>`;
+  return `<span class="badge badge-high">High ${v.toFixed(2)}</span>`;
+}
+
+function partnerName(pid) {
+  const p = networkData?.partners?.find(x => x.id === pid);
+  return p ? p.name : pid;
+}
+
+function updateSliderUI() {
+  const mode = Number(document.getElementById("zSlider").value);
+  document.getElementById("zLabel").textContent = `${mode} yrs (${(0.5 * mode).toFixed(1)}–${(1.6 * mode).toFixed(1)})`;
+  document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.z) === mode));
+}
+
+function switchTab(tab) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === `tab-${tab}`));
+  if (tab === "assumptions" && !document.getElementById("assumpResult").dataset.loaded) {
+    loadAssumptions();
+  }
+}
+
+function openDrawer() { document.getElementById("partnerDrawer").classList.add("open"); }
+function closeDrawer() { document.getElementById("partnerDrawer").classList.remove("open"); }
+document.getElementById("drawerClose").onclick = closeDrawer;
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); document.getElementById("demoPanel").classList.remove("open"); } });
+
+function renderKPIs() {
+  const ids = networkData.partners.map(p => p.id);
+  const risks = ids.map(id => networkData.assessments[id]?.risk ?? 0);
+  const confs = ids.map(id => networkData.assessments[id]?.confidence ?? 0);
+  const sorted = [...risks].sort((a, b) => a - b);
+  const q80 = sorted.length ? sorted[Math.floor(0.8 * (sorted.length - 1))] : 0;
+  const highCount = risks.filter(r => r >= q80 && r > 0).length;
+  const avgConf = confs.length ? (confs.reduce((s, c) => s + c, 0) / confs.length) : 0;
+  const noEvCount = confs.filter(c => c < 0.05).length;
+
+  document.getElementById("kpiTotal").textContent = ids.length;
+  document.getElementById("kpiHigh").textContent = highCount;
+  document.getElementById("kpiHighSub").textContent = `Top quintile (risk >= ${q80.toFixed(2)})`;
+  document.getElementById("kpiConf").textContent = avgConf.toFixed(2);
+  document.getElementById("kpiNoEv").textContent = noEvCount;
+}
+
+function renderPriorities() {
+  const wrap = document.getElementById("top5Body");
+  if (!networkData.top5.length) {
+    wrap.innerHTML = `<div class="muted">No partners ranked.</div>`;
+    return;
+  }
+  wrap.innerHTML = networkData.top5.map((pid, idx) => {
     const a = networkData.assessments[pid];
-    const p = partnerMap[pid] || { name: pid };
     const sel = pid === selectedId ? "selected-row" : "";
+    const pct = Math.max(0, Math.min(100, a.risk * 100)).toFixed(0);
     const act = ACTION_TEXT[a.recommended_action] || a.recommended_action;
-    return `<tr class="clickable ${sel}" data-pid="${esc(pid)}">
-      <td>${idx + 1}</td>
-      <td>${esc(p.name)}<br><small>${esc(pid)}</small></td>
-      <td>${a.risk.toFixed(2)}</td>
-      <td>${a.confidence.toFixed(2)}</td>
-      <td>${esc(act)}</td>
-    </tr>`;
+    return `<div class="priority-row ${sel}" data-pid="${esc(pid)}" tabindex="0">
+      <div class="rank-num">${idx + 1}</div>
+      <div>
+        <div class="prio-title">${esc(partnerName(pid))} <span class="muted" style="font-weight:400;font-size:12px;">(${esc(pid)})</span></div>
+        <div class="prio-action">${esc(act)}</div>
+      </div>
+      <div class="prio-metrics">
+        <div class="risk-inline">
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${riskColor(a.risk)};"></div></div>
+          <span>${a.risk.toFixed(2)}</span>
+        </div>
+        ${confBadgeHtml(a.confidence)}
+      </div>
+    </div>`;
   }).join("");
-  tbody.querySelectorAll("tr").forEach(tr => {
-    tr.onclick = () => selectPartner(tr.dataset.pid);
+  wrap.querySelectorAll(".priority-row").forEach(el => {
+    el.onclick = () => selectPartner(el.dataset.pid, true);
+    el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectPartner(el.dataset.pid, true); } };
   });
 }
 
-function renderAskNext(items) {
-  const tbody = document.getElementById("askNextBody");
-  tbody.innerHTML = items.map(item => `<tr>
-    <td>${esc(item.partner_id)}</td>
-    <td>${esc(item.evidence_type)} (${esc(item.target)})</td>
-    <td>${Number(item.uncertainty_reduction).toFixed(4)}</td>
-    <td>${Number(item.effort).toFixed(1)}</td>
-    <td><button type="button" class="ask-add-btn"
-      data-pid="${esc(item.partner_id)}"
-      data-type="${esc(item.evidence_type)}"
-      data-target="${esc(item.target)}">Add evidence</button></td>
-  </tr>`).join("");
-  tbody.querySelectorAll(".ask-add-btn").forEach(btn => {
-    btn.onclick = async () => {
-      await selectPartner(btn.dataset.pid);
-      const typeSel = document.getElementById("evType");
-      const targetSel = document.getElementById("evTarget");
-      if (typeSel && targetSel) {
-        typeSel.value = btn.dataset.type;
-        targetSel.value = btn.dataset.target;
-        updateValueOptions();
-        document.getElementById("evValue").focus();
+function renderAskNext() {
+  const wrap = document.getElementById("askNextBody");
+  if (!askNextData.length) {
+    wrap.innerHTML = `<div class="muted">No high-value evidence requests pending.</div>`;
+    return;
+  }
+  const maxDu = Math.max(...askNextData.map(x => Number(x.uncertainty_reduction) || 0), 0.0001);
+  wrap.innerHTML = askNextData.map(item => {
+    const targetName = item.target === "kem" ? "key exchange" : (item.target === "sig" ? "signatures" : item.target);
+    const du = Number(item.uncertainty_reduction) || 0;
+    const eff = Number(item.effort) || 1;
+    const dotsCount = eff <= 1.2 ? 1 : (eff <= 2.2 ? 2 : 3);
+    const dotsHtml = [1, 2, 3].map(i => `<span class="${i <= dotsCount ? "dot-on" : "dot-off"}"></span>`).join("");
+    const pct = Math.min(100, Math.round((du / maxDu) * 100));
+    return `<div class="ask-card">
+      <div class="ask-prompt">Ask ${esc(item.partner_id)} (${esc(partnerName(item.partner_id))}) for a ${esc(item.evidence_type)} on ${esc(targetName)}</div>
+      <div class="ask-meta">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span>dU ${du.toFixed(4)}</span>
+          <span class="bar-track" style="width:48px;"><span class="bar-fill" style="display:block;width:${pct}%;background:var(--accent);"></span></span>
+        </span>
+        <span title="Effort ${eff.toFixed(1)}" style="display:inline-flex;align-items:center;gap:5px;">
+          <span>Effort</span><span class="dots">${dotsHtml}</span>
+        </span>
+        <button type="button" class="btn btn-primary btn-sm ask-add-btn"
+          data-pid="${esc(item.partner_id)}"
+          data-type="${esc(item.evidence_type)}"
+          data-target="${esc(item.target)}">Add evidence</button>
+      </div>
+    </div>`;
+  }).join("");
+  wrap.querySelectorAll(".ask-add-btn").forEach(btn => {
+    btn.onclick = () => focusEvidenceFor(btn.dataset.pid, btn.dataset.type, btn.dataset.target);
+  });
+}
+
+async function focusEvidenceFor(pid, evType, evTarget) {
+  await selectPartner(pid, true);
+  const typeSel = document.getElementById("evType");
+  const targetSel = document.getElementById("evTarget");
+  if (typeSel && evType) typeSel.value = evType;
+  if (targetSel && evTarget) targetSel.value = evTarget;
+  updateValueOptions();
+  const form = document.getElementById("evForm");
+  if (form) form.scrollIntoView({ block: "nearest" });
+  document.getElementById("evValue")?.focus();
+}
+
+/* Hand-written force-directed layout (~55 lines) */
+function computeForceLayout() {
+  const key = networkData.partners.map(p => p.id).sort().join(",");
+  if (key === forceKey && Object.keys(forcePos).length) return forcePos;
+  const cx = 280, cy = 220, n = networkData.partners.length;
+  const nodes = networkData.partners.map((p, i) => {
+    const a = (2 * Math.PI * i) / Math.max(1, n);
+    const r = p.tier === 1 ? 65 : (p.tier === 2 ? 125 : 185);
+    return { id: p.id, x: cx + r * Math.cos(a), y: cy + r * Math.sin(a), vx: 0, vy: 0 };
+  });
+  const byId = Object.fromEntries(nodes.map(nd => [nd.id, nd]));
+  const edges = networkData.edges.filter(e => byId[e.source] && byId[e.target]);
+
+  for (let iter = 0; iter < 250; iter++) {
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const a = nodes[i], b = nodes[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = Math.max(120, dx * dx + dy * dy);
+        const d = Math.sqrt(d2);
+        const f = 2200 / d2;
+        const fx = (dx / d) * f, fy = (dy / d) * f;
+        a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
       }
-    };
+    }
+    for (const e of edges) {
+      const a = byId[e.source], b = byId[e.target];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const f = 0.045 * (d - 95);
+      const fx = (dx / d) * f, fy = (dy / d) * f;
+      a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
+    }
+    for (const nd of nodes) {
+      nd.vx = (nd.vx + (cx - nd.x) * 0.012) * 0.82;
+      nd.vy = (nd.vy + (cy - nd.y) * 0.012) * 0.82;
+      nd.x = Math.max(44, Math.min(516, nd.x + nd.vx));
+      nd.y = Math.max(38, Math.min(402, nd.y + nd.vy));
+    }
+  }
+  forceKey = key;
+  forcePos = Object.fromEntries(nodes.map(nd => [nd.id, { x: nd.x, y: nd.y }]));
+  return forcePos;
+}
+
+function getNodePositions() {
+  if (mapLayout === "force") return computeForceLayout();
+  const cx = 280, cy = 220, radii = { 1: 68, 2: 132, 3: 192 };
+  const byTier = { 1: [], 2: [], 3: [] };
+  networkData.partners.forEach(p => (byTier[p.tier] = byTier[p.tier] || []).push(p));
+  const out = {};
+  [1, 2, 3].forEach(t => {
+    const list = byTier[t] || [];
+    list.forEach((p, i) => {
+      const ang = (2 * Math.PI * i) / Math.max(1, list.length) - Math.PI / 2;
+      out[p.id] = { x: cx + radii[t] * Math.cos(ang), y: cy + radii[t] * Math.sin(ang) };
+    });
+  });
+  return out;
+}
+
+function passesFilter(pid) {
+  if (mapFilter === "all") return true;
+  if (mapFilter === "top5") return networkData.top5.includes(pid);
+  const a = networkData.assessments[pid];
+  if (mapFilter === "lowconf") return (a?.confidence ?? 1) < 0.35;
+  if (mapFilter === "deprisk") {
+    const deps = networkData.dependents[pid] || [];
+    return deps.some(d => (networkData.assessments[d]?.risk ?? 0) >= 0.30);
+  }
+  return true;
+}
+
+function applyViewBox() {
+  document.getElementById("networkSvg").setAttribute(
+    "viewBox", `${viewBox.x.toFixed(1)} ${viewBox.y.toFixed(1)} ${viewBox.w.toFixed(1)} ${viewBox.h.toFixed(1)}`
+  );
+}
+
+function fitView() {
+  const pos = getNodePositions();
+  const pts = Object.values(pos);
+  if (!pts.length) { viewBox = { x: 0, y: 0, w: 560, h: 440 }; applyViewBox(); return; }
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs) - 55, maxX = Math.max(...xs) + 55;
+  const minY = Math.min(...ys) - 45, maxY = Math.max(...ys) + 45;
+  const w = Math.max(260, maxX - minX), h = Math.max(210, maxY - minY);
+  const ratio = 560 / 440;
+  if (w / h > ratio) {
+    const nh = w / ratio;
+    viewBox = { x: minX, y: minY - (nh - h) / 2, w, h: nh };
+  } else {
+    const nw = h * ratio;
+    viewBox = { x: minX - (nw - w) / 2, y: minY, w: nw, h };
+  }
+  applyViewBox();
+}
+
+function centerOnNode(pid) {
+  const pt = getNodePositions()[pid];
+  if (!pt) return;
+  viewBox.x = pt.x - viewBox.w / 2;
+  viewBox.y = pt.y - viewBox.h / 2;
+  applyViewBox();
+}
+
+function updateMapHighlight() {
+  const svg = document.getElementById("networkSvg");
+  const activeId = hoveredId || selectedId;
+  const connected = new Set();
+  if (activeId) {
+    connected.add(activeId);
+    networkData.edges.forEach(e => {
+      if (e.source === activeId) connected.add(e.target);
+      if (e.target === activeId) connected.add(e.source);
+    });
+  }
+  svg.querySelectorAll("g.node").forEach(g => {
+    const pid = g.dataset.pid;
+    let op = passesFilter(pid) ? 1 : 0.15;
+    if (activeId && !connected.has(pid)) op = Math.min(op, 0.2);
+    g.style.opacity = op;
+    const ring = g.querySelector(".sel-ring");
+    if (ring) ring.style.display = pid === selectedId ? "block" : "none";
+  });
+  svg.querySelectorAll("line.edge").forEach(l => {
+    const s = l.dataset.src, t = l.dataset.tgt;
+    const isHit = activeId && (s === activeId || t === activeId);
+    if (!activeId) {
+      l.setAttribute("stroke", "#475467");
+      l.setAttribute("stroke-opacity", "0.15");
+      l.setAttribute("stroke-width", "1");
+      l.setAttribute("marker-end", "url(#arrow)");
+    } else if (isHit) {
+      l.setAttribute("stroke", s === selectedId || t === selectedId ? "#4f46e5" : "#344054");
+      l.setAttribute("stroke-opacity", "0.9");
+      l.setAttribute("stroke-width", "1.8");
+      l.setAttribute("marker-end", "url(#arrowHi)");
+    } else {
+      l.setAttribute("stroke", "#475467");
+      l.setAttribute("stroke-opacity", "0.06");
+      l.setAttribute("stroke-width", "1");
+      l.setAttribute("marker-end", "url(#arrow)");
+    }
   });
 }
 
 function renderMap() {
   const svg = document.getElementById("networkSvg");
-  const cx = 280, cy = 280;
-  const radii = { 1: 85, 2: 165, 3: 240 };
-  const byTier = { 1: [], 2: [], 3: [] };
-  networkData.partners.forEach(p => {
-    (byTier[p.tier] = byTier[p.tier] || []).push(p);
-  });
+  const tooltip = document.getElementById("mapTooltip");
+  tooltip.style.display = "none";
 
-  const pos = {};
-  [1, 2, 3].forEach(tier => {
-    const list = byTier[tier] || [];
-    const r = radii[tier];
-    list.forEach((p, i) => {
-      const angle = (2 * Math.PI * i) / Math.max(1, list.length) - Math.PI / 2;
-      pos[p.id] = { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle), p };
-    });
-  });
-
-  const depsSet = new Set(selectedId ? (networkData.dependents[selectedId] || []) : []);
-  const radiusByTier = { 1: 12, 2: 9, 3: 7 };
+  const pos = getNodePositions();
+  const radiusByTier = { 1: 15, 2: 11, 3: 8 };
+  const top10 = new Set((networkData.ranking || []).slice(0, 10));
+  const showAll = document.getElementById("showAllLabels").checked;
 
   let html = `<defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#888"></path>
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475467"></path>
     </marker>
     <marker id="arrowHi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111"></path>
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#344054"></path>
     </marker>
   </defs>`;
 
-  // Guide rings
-  [1, 2, 3].forEach(tier => {
-    html += `<circle cx="${cx}" cy="${cy}" r="${radii[tier]}" fill="none" stroke="#ececec" stroke-width="1" />`;
-  });
+  if (mapLayout === "rings") {
+    [68, 132, 192].forEach(r => {
+      html += `<circle cx="280" cy="220" r="${r}" fill="none" stroke="#e4e7ec" stroke-width="1" />`;
+    });
+  }
 
-  // Edges
   networkData.edges.forEach(e => {
     const a = pos[e.source], b = pos[e.target];
     if (!a || !b) return;
+    const tb = networkData.partners.find(p => p.id === e.target)?.tier || 2;
     const dx = b.x - a.x, dy = b.y - a.y;
     const dist = Math.hypot(dx, dy) || 1;
-    const rb = radiusByTier[b.p.tier] + 3;
-    const x2 = b.x - (dx / dist) * rb;
-    const y2 = b.y - (dy / dist) * rb;
-    const isHi = selectedId && e.source === selectedId && depsSet.has(e.target);
-    const stroke = isHi ? "#111" : "#bbb";
-    const sw = isHi ? "1.6" : "0.8";
-    const marker = isHi ? "url(#arrowHi)" : "url(#arrow)";
-    html += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" marker-end="${marker}" />`;
+    const rb = (radiusByTier[tb] || 10) + 3;
+    const x2 = b.x - (dx / dist) * rb, y2 = b.y - (dy / dist) * rb;
+    html += `<line class="edge" data-src="${esc(e.source)}" data-tgt="${esc(e.target)}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#475467" stroke-width="1" stroke-opacity="0.15" marker-end="url(#arrow)" />`;
   });
 
-  // Nodes
   networkData.partners.forEach(p => {
     const pt = pos[p.id];
     const a = networkData.assessments[p.id];
-    const r = radiusByTier[p.tier] || 8;
+    const r = radiusByTier[p.tier] || 10;
     const lowConf = a.confidence < 0.35;
-    const isSel = p.id === selectedId;
-    const isDep = depsSet.has(p.id);
-    const stroke = (isSel || isDep) ? "#000" : "#333";
-    const sw = isSel ? "3" : (isDep ? "2.2" : "1");
-    const dash = lowConf ? 'stroke-dasharray="3,2"' : "";
-    const opacity = lowConf ? "0.5" : "1";
     const fill = riskColor(a.risk);
-    html += `<g class="node" data-pid="${esc(p.id)}" style="cursor:pointer;">
-      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-width="${sw}" ${dash}>
-        <title>${esc(p.name)} (${esc(p.id)}) | Tier ${p.tier} | Risk ${a.risk.toFixed(2)} | Conf ${a.confidence.toFixed(2)}</title>
-      </circle>
-      <text x="${pt.x.toFixed(1)}" y="${(pt.y + r + 9).toFixed(1)}" text-anchor="middle" font-size="8" fill="#333">${esc(p.id)}</text>
+    const showLabel = showAll || top10.has(p.id) || p.id === selectedId;
+    html += `<g class="node" data-pid="${esc(p.id)}" style="cursor:pointer; transition:opacity 120ms ease;">
+      <circle class="sel-ring" cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r + 4}" fill="none" stroke="#4f46e5" stroke-width="3" style="display:${p.id === selectedId ? "block" : "none"};" />
+      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" fill-opacity="${lowConf ? "0.55" : "1"}" stroke="#344054" stroke-width="${lowConf ? "1.6" : "1.2"}" ${lowConf ? 'stroke-dasharray="4,3"' : ""} />
+      ${showLabel ? `<text x="${pt.x.toFixed(1)}" y="${(pt.y + r + 13).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#101828" paint-order="stroke" stroke="#ffffff" stroke-width="3" stroke-linejoin="round">${esc(p.id)}</text>` : ""}
     </g>`;
   });
 
   svg.innerHTML = html;
+  applyViewBox();
+  updateMapHighlight();
+
+  const stage = document.getElementById("mapStage");
   svg.querySelectorAll("g.node").forEach(g => {
-    g.onclick = () => selectPartner(g.dataset.pid);
+    g.onclick = e => { e.stopPropagation(); selectPartner(g.dataset.pid, true); };
+    g.onmouseenter = e => {
+      hoveredId = g.dataset.pid;
+      updateMapHighlight();
+      const p = networkData.partners.find(x => x.id === hoveredId);
+      const a = networkData.assessments[hoveredId];
+      if (!p || !a) return;
+      const act = ACTION_TEXT[a.recommended_action] || a.recommended_action;
+      tooltip.innerHTML = `<strong>${esc(p.name)}</strong> (${esc(p.id)}) &middot; Tier ${p.tier}<br>Risk: ${a.risk.toFixed(2)} &middot; Confidence: ${a.confidence.toFixed(2)}<br><span style="color:#cbd5e1;">${esc(act)}</span>`;
+      tooltip.style.display = "block";
+      moveTip(e);
+    };
+    g.onmousemove = moveTip;
+    g.onmouseleave = () => {
+      hoveredId = null;
+      tooltip.style.display = "none";
+      updateMapHighlight();
+    };
   });
+
+  function moveTip(e) {
+    const rect = stage.getBoundingClientRect();
+    const left = Math.min(rect.width - 245, Math.max(8, e.clientX - rect.left + 12));
+    const top = Math.max(8, e.clientY - rect.top - 52);
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+  }
 }
 
 function probBarHtml(label, probs) {
-  const v = (probs.vulnerable * 100).toFixed(0);
-  const t = (probs.transitioning * 100).toFixed(0);
-  const r = (probs.ready * 100).toFixed(0);
-  return `<div class="prob-row">
-    <div class="prob-label"><strong>${esc(label)}:</strong> vulnerable ${v}%, transitioning ${t}%, ready ${r}%</div>
+  const v = Math.round(probs.vulnerable * 100);
+  const t = Math.round(probs.transitioning * 100);
+  const r = Math.max(0, 100 - v - t);
+  return `<div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;">
+      <strong>${esc(label)}</strong>
+      <span class="muted">${v}% vuln &middot; ${t}% trans &middot; ${r}% ready</span>
+    </div>
     <div class="prob-bar">
-      <div class="seg-vuln" style="width:${v}%"></div>
-      <div class="seg-trans" style="width:${t}%"></div>
-      <div class="seg-ready" style="width:${r}%"></div>
+      <div class="prob-seg" style="width:${v}%;background:#ef4444;">${v >= 15 ? v + "%" : ""}</div>
+      <div class="prob-seg" style="width:${t}%;background:#facc15;color:#101828;">${t >= 15 ? t + "%" : ""}</div>
+      <div class="prob-seg" style="width:${r}%;background:#22c55e;">${r >= 15 ? r + "%" : ""}</div>
     </div>
   </div>`;
 }
@@ -439,58 +1261,65 @@ function updateValueOptions() {
   const type = document.getElementById("evType").value;
   const target = document.getElementById("evTarget").value;
   const sel = document.getElementById("evValue");
-  const opts = LIK_VALUES[`${type}:${target}`] || [];
-  sel.innerHTML = opts.map(v => `<option value="${v}">${v}</option>`).join("");
+  sel.innerHTML = (LIK_VALUES[`${type}:${target}`] || []).map(v => `<option value="${v}">${v}</option>`).join("");
 }
 
-function renderPartnerCard(detail) {
-  const card = document.getElementById("partnerCard");
-  const p = detail.partner;
-  const a = detail.assessment;
+function renderPartnerDrawer(detail) {
+  const p = detail.partner, a = detail.assessment;
+  document.getElementById("drawerTitle").textContent = p.name;
+  document.getElementById("drawerSub").innerHTML = `${esc(p.id)} &middot; <span class="badge">Tier ${p.tier}</span> &middot; Migration ${p.migration_time_years}y`;
 
   const depsHtml = detail.dependents.length
     ? detail.dependents.map(d => {
-        const cls = d.status === "needs_change" ? "tag-needs" : (d.status === "compatible" ? "tag-compat" : "");
-        return `<li>${esc(d.name || d.partner_id)} (${esc(d.partner_id)}): <span class="tag ${cls}">${esc(d.status)}</span> (p_vuln ${d.p_vulnerable})</li>`;
+        const cls = d.status === "needs_change" ? "chip-needs" : (d.status === "compatible" ? "chip-compat" : "chip-unknown");
+        return `<li style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <span>${esc(d.name || d.partner_id)} <span class="muted">(${esc(d.partner_id)})</span></span>
+          <span class="chip chip-static ${cls}">${esc(d.status)}</span>
+        </li>`;
       }).join("")
-    : "<li>None</li>";
+    : `<li class="muted">No downstream dependents.</li>`;
 
   const evHtml = detail.evidence.length
-    ? detail.evidence.map(e => `<li>${esc(e.type)} / ${esc(e.target)} = <strong>${esc(e.value)}</strong> (rel ${e.reliability}, age ${e.age_years}y)</li>`).join("")
-    : "<li>No evidence recorded yet</li>";
+    ? detail.evidence.map(e => `<li>${esc(e.type)} / ${esc(e.target)} = <strong>${esc(e.value)}</strong> <span class="muted">(rel ${e.reliability}, age ${e.age_years}y)</span></li>`).join("")
+    : `<li class="muted">No evidence on file yet.</li>`;
 
   const missHtml = a.missing_evidence.length
-    ? a.missing_evidence.map(m => `<span class="tag">${esc(m)}</span>`).join(" ")
-    : "None";
+    ? `<div style="display:flex;flex-wrap:wrap;gap:6px;">${a.missing_evidence.map(m => `<span class="chip chip-static">${esc(m)}</span>`).join("")}</div>`
+    : `<div class="muted" style="font-size:13px;">All key evidence types collected.</div>`;
 
-  const explHtml = a.explanation.map(line => `<li>${esc(line)}</li>`).join("");
-
-  card.innerHTML = `
-    <div><strong>${esc(p.name)}</strong> (${esc(p.id)}) &middot; Tier ${p.tier} &middot; Migration ${p.migration_time_years}y</div>
-    <div style="margin:6px 0;">
-      Risk: <strong>${a.risk.toFixed(3)}</strong> &nbsp;|&nbsp;
-      Propagated risk: <strong>${a.propagated_risk.toFixed(3)}</strong> &nbsp;|&nbsp;
-      Confidence: <strong>${a.confidence.toFixed(3)}</strong>
+  document.getElementById("partnerCard").innerHTML = `
+    <div id="evStatus" class="ev-banner"></div>
+    <div class="stat-grid-3">
+      <div class="mini-stat"><div class="k">Risk</div><div class="v">${a.risk.toFixed(3)}</div></div>
+      <div class="mini-stat" title="includes exposure inherited from upstream suppliers">
+        <div class="k">Propagated risk &#9432;</div><div class="v">${a.propagated_risk.toFixed(3)}</div>
+      </div>
+      <div class="mini-stat"><div class="k">Confidence</div><div class="v">${a.confidence.toFixed(3)}</div></div>
     </div>
-    <div>Recommended: <em>${esc(ACTION_TEXT[a.recommended_action] || a.recommended_action)}</em></div>
+    <div class="callout">${esc(ACTION_TEXT[a.recommended_action] || a.recommended_action)}</div>
 
-    <h3>Readiness Probabilities</h3>
-    ${probBarHtml("Key exchange (KEM)", a.probs.kem)}
-    ${probBarHtml("Signatures (SIG)", a.probs.sig)}
+    <div class="sec-title">Readiness</div>
+    <div style="display:flex;gap:12px;font-size:12px;color:var(--muted);margin-bottom:6px;">
+      <span>&#9632; <span style="color:#ef4444;">Vulnerable</span></span>
+      <span>&#9632; <span style="color:#ca8a04;">Transitioning</span></span>
+      <span>&#9632; <span style="color:#16a34a;">Ready</span></span>
+    </div>
+    ${probBarHtml("Key exchange", a.probs.kem)}
+    ${probBarHtml("Signatures", a.probs.sig)}
 
-    <h3>Explanation</h3>
-    <ul class="compact">${explHtml}</ul>
+    <div class="sec-title">Why we think this</div>
+    <ul class="clean-list">${a.explanation.map(l => `<li>${esc(l)}</li>`).join("")}</ul>
 
-    <h3>Missing Evidence</h3>
-    <div>${missHtml}</div>
+    <div class="sec-title">What we don't know</div>
+    ${missHtml}
 
-    <h3>Recorded Evidence</h3>
-    <ul class="compact">${evHtml}</ul>
+    <div class="sec-title">Evidence on file</div>
+    <ul class="clean-list">${evHtml}</ul>
 
-    <h3>Depends on this partner</h3>
-    <ul class="compact">${depsHtml}</ul>
+    <div class="sec-title">Who depends on this partner</div>
+    <ul class="clean-list" style="margin-left:0;list-style:none;">${depsHtml}</ul>
 
-    <h3>Add Evidence</h3>
+    <div class="sec-title">Add evidence</div>
     <form id="evForm" class="form-grid">
       <label for="evType">Type</label>
       <select id="evType">
@@ -499,22 +1328,24 @@ function renderPartnerCard(detail) {
         <option value="tls_scan">tls_scan</option>
       </select>
       <label for="evTarget">Target</label>
-      <select id="evTarget">
-        <option value="kem">kem</option>
-        <option value="sig">sig</option>
-      </select>
+      <select id="evTarget"><option value="kem">kem</option><option value="sig">sig</option></select>
       <label for="evValue">Value</label>
       <select id="evValue"></select>
       <label for="evRel">Reliability</label>
-      <input id="evRel" type="number" min="0" max="1" step="0.1" value="0.8">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input id="evRel" type="range" min="0" max="1" step="0.05" value="0.8" style="flex:1;accent-color:var(--accent);">
+        <span id="evRelVal" style="min-width:30px;font-weight:600;">0.80</span>
+      </div>
       <span></span>
-      <button type="submit">Submit evidence</button>
+      <button type="submit" class="btn btn-primary btn-sm">Submit evidence</button>
     </form>
-    <div id="evStatus" class="status-msg"></div>
   `;
 
   document.getElementById("evType").onchange = updateValueOptions;
   document.getElementById("evTarget").onchange = updateValueOptions;
+  document.getElementById("evRel").oninput = e => {
+    document.getElementById("evRelVal").textContent = Number(e.target.value).toFixed(2);
+  };
   updateValueOptions();
 
   if (lastEvidenceMsg) {
@@ -523,40 +1354,43 @@ function renderPartnerCard(detail) {
     st.style.display = "block";
   }
 
-  document.getElementById("evForm").onsubmit = async (evt) => {
+  document.getElementById("evForm").onsubmit = async evt => {
     evt.preventDefault();
     showError("");
     try {
-      const payload = {
-        partner_id: p.id,
-        type: document.getElementById("evType").value,
-        target: document.getElementById("evTarget").value,
-        value: document.getElementById("evValue").value,
-        reliability: Number(document.getElementById("evRel").value),
-        age_years: 0
-      };
       const res = await apiFetch(`/api/evidence?${scenarioQuery()}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify({
+          partner_id: p.id,
+          type: document.getElementById("evType").value,
+          target: document.getElementById("evTarget").value,
+          value: document.getElementById("evValue").value,
+          reliability: Number(document.getElementById("evRel").value),
+          age_years: 0
+        })
       });
-      lastEvidenceMsg = `confidence ${res.before.confidence.toFixed(2)} -> ${res.after.confidence.toFixed(2)}, risk ${res.before.risk.toFixed(2)} -> ${res.after.risk.toFixed(2)}`;
+      lastEvidenceMsg = `Confidence ${res.before.confidence.toFixed(2)} -> ${res.after.confidence.toFixed(2)} | Risk ${res.before.risk.toFixed(2)} -> ${res.after.risk.toFixed(2)}`;
+      showToast(lastEvidenceMsg);
+      selectedId = p.id;
       await refreshAll();
+      openDrawer();
     } catch (err) {
       showError(err.message);
     }
   };
 }
 
-async function selectPartner(pid) {
+async function selectPartner(pid, shouldOpenDrawer = true) {
   if (!pid) return;
   if (pid !== selectedId) lastEvidenceMsg = "";
   selectedId = pid;
-  renderTop5();
+  renderPriorities();
   renderMap();
+  if (shouldOpenDrawer) openDrawer();
   try {
     const detail = await apiFetch(`/api/partner/${encodeURIComponent(pid)}?${scenarioQuery()}`);
-    renderPartnerCard(detail);
+    renderPartnerDrawer(detail);
   } catch (err) {
     showError(err.message);
   }
@@ -571,60 +1405,184 @@ async function refreshAll() {
       apiFetch(`/api/ask-next?${q}`)
     ]);
     networkData = netRes;
-    if (!selectedId || !networkData.assessments[selectedId]) {
-      selectedId = networkData.top5[0] || networkData.partners[0]?.id || null;
-    }
-    renderTop5();
-    renderAskNext(askRes);
+    askNextData = askRes;
+    document.getElementById("partnerSearchList").innerHTML = networkData.partners
+      .map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+    renderKPIs();
+    renderPriorities();
+    renderAskNext();
     renderMap();
-    if (selectedId) {
+    if (selectedId && networkData.assessments[selectedId] && document.getElementById("partnerDrawer").classList.contains("open")) {
       const detail = await apiFetch(`/api/partner/${encodeURIComponent(selectedId)}?${q}`);
-      renderPartnerCard(detail);
+      renderPartnerDrawer(detail);
     }
   } catch (err) {
     showError(err.message);
   }
 }
 
-document.getElementById("zSlider").oninput = () => {
-  const mode = Number(document.getElementById("zSlider").value);
-  document.getElementById("zLabel").textContent = `${mode} yrs (${(0.5 * mode).toFixed(1)}–${(1.6 * mode).toFixed(1)})`;
-};
-document.getElementById("zSlider").onchange = refreshAll;
+async function loadAssumptions() {
+  const el = document.getElementById("assumpResult");
+  el.innerHTML = `<div class="skeleton">Loading...</div>`;
+  try {
+    const d = await apiFetch(`/api/assumptions?${scenarioQuery()}`);
+    const note = (d.note || "").replace(/\beditable\b/gi, "adjustable in configuration");
+    const priors = Object.entries(d.priors_by_tier).map(([t, p]) =>
+      `<tr><td>Tier ${esc(t)}</td><td>${p.vulnerable}</td><td>${p.transitioning}</td><td>${p.ready}</td></tr>`).join("");
+    const liks = Object.entries(d.likelihoods).flatMap(([k, vals]) =>
+      Object.entries(vals).map(([v, p]) =>
+        `<tr><td>${esc(k)}</td><td>${esc(v)}</td><td>${p.vulnerable}</td><td>${p.transitioning}</td><td>${p.ready}</td></tr>`)).join("");
+    el.dataset.loaded = "1";
+    el.innerHTML = `
+      <div class="muted" style="font-size:12px;margin-bottom:6px;">${esc(note)}</div>
+      <div style="font-size:13px;">tau = <strong>${d.tau}</strong> &middot; scenario z = <strong>[${d.quantum_years_triangular_min_mode_max.join(", ")}]</strong></div>
+      <table class="clean"><thead><tr><th>Tier</th><th>Vuln</th><th>Trans</th><th>Ready</th></tr></thead><tbody>${priors}</tbody></table>
+      <table class="clean"><thead><tr><th>Evidence</th><th>Value</th><th>Vuln</th><th>Trans</th><th>Ready</th></tr></thead><tbody>${liks}</tbody></table>
+    `;
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
+/* Event wiring */
+document.getElementById("zSlider").oninput = updateSliderUI;
+document.getElementById("zSlider").onchange = () => { lastEvidenceMsg = ""; refreshAll(); };
+document.querySelectorAll(".preset-btn").forEach(b => {
+  b.onclick = () => {
+    lastEvidenceMsg = "";
+    document.getElementById("zSlider").value = b.dataset.z;
+    updateSliderUI();
+    refreshAll();
+  };
+});
 
 document.getElementById("resetBtn").onclick = async () => {
   showError("");
   lastEvidenceMsg = "";
   try {
     await apiFetch("/api/reset", { method: "POST" });
+    closeDrawer();
+    selectedId = null;
     await refreshAll();
+    showToast("Data reset to baseline");
   } catch (err) {
     showError(err.message);
   }
 };
 
+document.querySelectorAll(".tab-btn").forEach(b => { b.onclick = () => switchTab(b.dataset.tab); });
+
+document.querySelectorAll(".chip[data-filter]").forEach(c => {
+  c.onclick = () => {
+    mapFilter = c.dataset.filter;
+    document.querySelectorAll(".chip[data-filter]").forEach(x => x.classList.toggle("active", x === c));
+    updateMapHighlight();
+  };
+});
+
+document.querySelectorAll(".layout-btn").forEach(b => {
+  b.onclick = () => {
+    mapLayout = b.dataset.layout;
+    document.querySelectorAll(".layout-btn").forEach(x => x.classList.toggle("active", x === b));
+    renderMap();
+    fitView();
+  };
+});
+
+document.getElementById("showAllLabels").onchange = () => renderMap();
+
+document.getElementById("mapSearch").addEventListener("change", e => {
+  const q = e.target.value.trim().toLowerCase();
+  if (!q || !networkData) return;
+  const match = networkData.partners.find(p => p.id.toLowerCase() === q || p.name.toLowerCase().includes(q));
+  if (match) {
+    centerOnNode(match.id);
+    selectPartner(match.id, true);
+  }
+});
+
+/* Map pan & wheel zoom */
+(function initPanZoom() {
+  const svg = document.getElementById("networkSvg");
+  let drag = null;
+  svg.addEventListener("wheel", e => {
+    e.preventDefault();
+    const scale = e.deltaY > 0 ? 1.12 : 0.89;
+    const rect = svg.getBoundingClientRect();
+    const mx = viewBox.x + ((e.clientX - rect.left) / rect.width) * viewBox.w;
+    const my = viewBox.y + ((e.clientY - rect.top) / rect.height) * viewBox.h;
+    const nw = Math.max(160, Math.min(1200, viewBox.w * scale));
+    const nh = (nw / viewBox.w) * viewBox.h;
+    viewBox = { x: mx - ((mx - viewBox.x) / viewBox.w) * nw, y: my - ((my - viewBox.y) / viewBox.h) * nh, w: nw, h: nh };
+    applyViewBox();
+  }, { passive: false });
+  svg.addEventListener("mousedown", e => {
+    if (e.target.closest("g.node")) return;
+    drag = { x: e.clientX, y: e.clientY, vx: viewBox.x, vy: viewBox.y };
+    svg.classList.add("dragging");
+  });
+  window.addEventListener("mousemove", e => {
+    if (!drag) return;
+    const rect = svg.getBoundingClientRect();
+    viewBox.x = drag.vx - ((e.clientX - drag.x) / rect.width) * viewBox.w;
+    viewBox.y = drag.vy - ((e.clientY - drag.y) / rect.height) * viewBox.h;
+    applyViewBox();
+  });
+  window.addEventListener("mouseup", () => { drag = null; svg.classList.remove("dragging"); });
+  document.getElementById("zoomInBtn").onclick = () => {
+    const nw = Math.max(160, viewBox.w * 0.82), nh = Math.max(125, viewBox.h * 0.82);
+    viewBox = { x: viewBox.x + (viewBox.w - nw) / 2, y: viewBox.y + (viewBox.h - nh) / 2, w: nw, h: nh };
+    applyViewBox();
+  };
+  document.getElementById("zoomOutBtn").onclick = () => {
+    const nw = Math.min(1200, viewBox.w * 1.22), nh = Math.min(940, viewBox.h * 1.22);
+    viewBox = { x: viewBox.x + (viewBox.w - nw) / 2, y: viewBox.y + (viewBox.h - nh) / 2, w: nw, h: nh };
+    applyViewBox();
+  };
+  document.getElementById("zoomFitBtn").onclick = fitView;
+})();
+
 document.getElementById("wiBtn").onclick = async () => {
   showError("");
-  const tiers = [...document.querySelectorAll(".wi-tier:checked")].map(el => Number(el.value));
-  const deadline_years = Number(document.getElementById("wiDeadline").value);
-  const compliance = Number(document.getElementById("wiCompliance").value);
+  const el = document.getElementById("wiResult");
+  el.innerHTML = `<div class="skeleton">Loading...</div>`;
   try {
     const d = await apiFetch(`/api/what-if?${scenarioQuery()}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ tiers, deadline_years, compliance })
+      body: JSON.stringify({
+        tiers: [...document.querySelectorAll(".wi-tier:checked")].map(x => Number(x.value)),
+        deadline_years: Number(document.getElementById("wiDeadline").value),
+        compliance: Number(document.getElementById("wiCompliance").value)
+      })
     });
+    const maxR = Math.max(d.total_risk_before, d.total_risk_after, 0.01);
+    const pBtn = id => `<button type="button" class="link-btn wi-partner" data-pid="${esc(id)}">${esc(partnerName(id))} (${esc(id)})</button>`;
     const breakKeys = Object.keys(d.breaks || {});
-    const breakList = breakKeys.length
-      ? breakKeys.map(k => `<li>${esc(k)} (affected by ${esc(d.breaks[k].join(", "))})</li>`).join("")
-      : "<li>None</li>";
-    document.getElementById("wiResult").innerHTML = `
-      <div>Total risk: <strong>${d.total_risk_before}</strong> &rarr; <strong>${d.total_risk_after}</strong>
-      (residual share: <strong>${(d.residual_exposure_share * 100).toFixed(1)}%</strong>)</div>
-      <div>Newly compliant (${d.newly_compliant.length}): ${esc(d.newly_compliant.join(", ") || "None")}</div>
-      <div>Cannot meet deadline (${d.cannot_meet_deadline.length}): ${esc(d.cannot_meet_deadline.join(", ") || "None")}</div>
-      <div>Partners that would break (${breakKeys.length}):<ul class="compact">${breakList}</ul></div>
+    el.innerHTML = `
+      <div class="stat-grid-3">
+        <div class="mini-stat"><div class="k">Total risk before</div><div class="v">${d.total_risk_before}</div></div>
+        <div class="mini-stat"><div class="k">Total risk after</div><div class="v">${d.total_risk_after}</div></div>
+        <div class="mini-stat"><div class="k">Residual exposure</div><div class="v">${(d.residual_exposure_share * 100).toFixed(1)}%</div></div>
+      </div>
+      <div style="font-size:12px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+          <span class="muted" style="width:44px;">Before</span>
+          <div class="bar-track" style="flex:1;height:10px;"><div class="bar-fill" style="width:${(d.total_risk_before / maxR * 100).toFixed(0)}%;background:#fb923c;"></div></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="muted" style="width:44px;">After</span>
+          <div class="bar-track" style="flex:1;height:10px;"><div class="bar-fill" style="width:${(d.total_risk_after / maxR * 100).toFixed(0)}%;background:#22c55e;"></div></div>
+        </div>
+      </div>
+      <div class="sec-title">Newly compliant (${d.newly_compliant.length})</div>
+      <ul class="clean-list">${d.newly_compliant.length ? d.newly_compliant.map(id => `<li>${pBtn(id)}</li>`).join("") : `<li class="muted">None</li>`}</ul>
+      <div class="sec-title">Would need changes (breakage) (${breakKeys.length})</div>
+      <ul class="clean-list">${breakKeys.length ? breakKeys.map(k => `<li>${pBtn(k)} <span class="muted">&larr; ${d.breaks[k].map(x => esc(partnerName(x))).join(", ")}</span></li>`).join("") : `<li class="muted">None</li>`}</ul>
+      <div class="sec-title">Cannot meet deadline (${d.cannot_meet_deadline.length})</div>
+      <ul class="clean-list">${d.cannot_meet_deadline.length ? d.cannot_meet_deadline.map(id => `<li>${pBtn(id)}</li>`).join("") : `<li class="muted">None</li>`}</ul>
     `;
+    el.querySelectorAll(".wi-partner").forEach(b => { b.onclick = () => selectPartner(b.dataset.pid, true); });
   } catch (err) {
     showError(err.message);
   }
@@ -632,44 +1590,76 @@ document.getElementById("wiBtn").onclick = async () => {
 
 document.getElementById("sensBtn").onclick = async () => {
   showError("");
+  const el = document.getElementById("sensResult");
+  el.innerHTML = `<div class="skeleton">Loading...</div>`;
   try {
     const d = await apiFetch(`/api/sensitivity?${scenarioQuery()}`);
-    const rows = (d.baseline_top_k || []).map(pid =>
-      `<li>${esc(pid)}: <strong>${((d.stability[pid] || 0) * 100).toFixed(0)}%</strong></li>`
-    ).join("");
-    document.getElementById("sensResult").innerHTML = `
-      <div>Overall top-5 overlap: <strong>${(d.top_k_overlap * 100).toFixed(1)}%</strong></div>
-      <ul class="compact">${rows}</ul>
+    const pcts = (d.baseline_top_k || []).map(pid => Math.round((d.stability[pid] || 0) * 100));
+    const all100 = pcts.length > 0 && pcts.every(v => v === 100);
+    const ov = (d.top_k_overlap * 100).toFixed(1);
+    el.innerHTML = `
+      <div class="mini-stat" style="margin-bottom:10px;">
+        <div class="k">Overall top-5 overlap</div>
+        <div class="v" style="font-size:24px;">${ov}%</div>
+        <div class="muted" style="font-size:12px;">${ov >= 80 ? "High agreement across perturbed parameter runs." : "Moderate sensitivity to prior and reliability weights."}</div>
+      </div>
+      ${(d.baseline_top_k || []).map((pid, idx) => `
+        <div class="stab-row">
+          <span><strong>${esc(partnerName(pid))}</strong> <span class="muted">(${esc(pid)})</span></span>
+          <div class="bar-track" style="width:100%;height:10px;"><div class="bar-fill" style="width:${pcts[idx]}%;background:var(--accent);"></div></div>
+          <strong style="text-align:right;">${pcts[idx]}%</strong>
+        </div>
+      `).join("")}
+      ${all100 ? `<div class="why-box">Ranking is stable under +/-30% changes to priors and reliability weights.</div>` : ""}
     `;
   } catch (err) {
     showError(err.message);
   }
 };
 
-document.getElementById("assumpBtn").onclick = async () => {
-  showError("");
-  try {
-    const d = await apiFetch(`/api/assumptions?${scenarioQuery()}`);
-    const priorRows = Object.entries(d.priors_by_tier).map(([tier, p]) =>
-      `<tr><td>Tier ${esc(tier)}</td><td>${p.vulnerable}</td><td>${p.transitioning}</td><td>${p.ready}</td></tr>`
-    ).join("");
-    const likRows = Object.entries(d.likelihoods).flatMap(([k, vals]) =>
-      Object.entries(vals).map(([val, p]) =>
-        `<tr><td>${esc(k)}</td><td>${esc(val)}</td><td>${p.vulnerable}</td><td>${p.transitioning}</td><td>${p.ready}</td></tr>`
-      )
-    ).join("");
-    document.getElementById("assumpResult").innerHTML = `
-      <div><em>${esc(d.note)}</em></div>
-      <div style="margin:4px 0;">tau = <strong>${d.tau}</strong>, scenario z = <strong>[${d.quantum_years_triangular_min_mode_max.join(", ")}]</strong></div>
-      <table><thead><tr><th>Tier</th><th>Vuln</th><th>Trans</th><th>Ready</th></tr></thead><tbody>${priorRows}</tbody></table>
-      <table><thead><tr><th>Evidence</th><th>Value</th><th>Vuln</th><th>Trans</th><th>Ready</th></tr></thead><tbody>${likRows}</tbody></table>
-    `;
-  } catch (err) {
-    showError(err.message);
-  }
-};
+document.getElementById("assumpBtn").onclick = loadAssumptions;
 
-refreshAll();
+/* Demo guide */
+document.getElementById("demoBtn").onclick = () => document.getElementById("demoPanel").classList.toggle("open");
+document.getElementById("demoClose").onclick = () => document.getElementById("demoPanel").classList.remove("open");
+document.querySelectorAll(".demo-go").forEach(btn => {
+  btn.onclick = async () => {
+    const s = Number(btn.dataset.step);
+    if (s === 1) {
+      mapFilter = "all";
+      document.querySelectorAll(".chip[data-filter]").forEach(x => x.classList.toggle("active", x.dataset.filter === "all"));
+      updateMapHighlight();
+      fitView();
+    } else if (s === 2) {
+      document.getElementById("zSlider").value = 8;
+      updateSliderUI();
+      await refreshAll();
+    } else if (s === 3 && networkData?.top5?.length) {
+      switchTab("priorities");
+      await selectPartner(networkData.top5[0], true);
+    } else if (s === 4) {
+      closeDrawer();
+      switchTab("asknext");
+    } else if (s === 5 && networkData?.top5?.length) {
+      await focusEvidenceFor(networkData.top5[0], "attestation", "kem");
+    } else if (s === 6) {
+      const target = selectedId || networkData?.top5?.[0];
+      if (target) {
+        selectedId = target;
+        closeDrawer();
+        centerOnNode(target);
+        updateMapHighlight();
+      }
+    } else if (s === 7) {
+      closeDrawer();
+      switchTab("whatif");
+      document.getElementById("wiBtn").click();
+    }
+  };
+});
+
+updateSliderUI();
+refreshAll().then(fitView);
 </script>
 </body>
 </html>
