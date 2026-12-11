@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quantum-Readiness Network Map</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    color: #111;
+    background: #fff;
+  }
+  h1 { font-size: 18px; margin: 0 0 4px 0; }
+  h2 { font-size: 14px; margin: 0 0 8px 0; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+  h3 { font-size: 13px; margin: 10px 0 4px 0; }
+  .topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 12px;
+  }
+  .banner {
+    display: inline-block;
+    background: #fff8dc;
+    border: 1px solid #d6c37a;
+    padding: 3px 8px;
+    font-size: 12px;
+  }
+  .slider-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .error-line {
+    color: #b00020;
+    background: #fdecea;
+    border: 1px solid #f5c2c7;
+    padding: 6px 10px;
+    margin-bottom: 10px;
+    display: none;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 320px 1fr 360px;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    border: 1px solid #d0d0d0;
+    padding: 10px;
+    background: #fff;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+  th, td {
+    border: 1px solid #ddd;
+    padding: 4px 6px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f5f5f5; font-weight: 600; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover { background: #f0f4ff; }
+  tr.selected-row { background: #e2ebff; font-weight: 600; }
+  button {
+    font: inherit;
+    padding: 4px 8px;
+    border: 1px solid #888;
+    background: #f5f5f5;
+    cursor: pointer;
+  }
+  button:hover { background: #e8e8e8; }
+  input, select {
+    font: inherit;
+    padding: 3px 6px;
+    border: 1px solid #aaa;
+  }
+  .legend {
+    font-size: 11px;
+    color: #444;
+    margin-top: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid #333; }
+  .prob-row { margin-bottom: 6px; }
+  .prob-label { font-size: 12px; margin-bottom: 2px; }
+  .prob-bar {
+    display: flex;
+    height: 14px;
+    border: 1px solid #999;
+    width: 100%;
+  }
+  .seg-vuln { background: #d9534f; }
+  .seg-trans { background: #f0ad4e; }
+  .seg-ready { background: #5cb85c; }
+  .status-msg {
+    margin-top: 6px;
+    padding: 5px 8px;
+    background: #edf7ed;
+    border: 1px solid #b7dfb9;
+    font-size: 12px;
+    display: none;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 6px;
+    align-items: center;
+    margin-top: 6px;
+  }
+  .bottom {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .bottom { grid-template-columns: 1fr; }
+  }
+  .tag {
+    display: inline-block;
+    padding: 1px 5px;
+    border: 1px solid #ccc;
+    font-size: 11px;
+    background: #f9f9f9;
+  }
+  .tag-needs { background: #fdecea; border-color: #e09; color: #900; }
+  .tag-compat { background: #edf7ed; border-color: #7b7; color: #161; }
+  ul.compact { margin: 4px 0 8px 18px; padding: 0; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>Quantum-Readiness Network Map</h1>
+    <span class="banner">Synthetic data, assumptions are expert judgement</span>
+  </div>
+  <div class="slider-box">
+    <label for="zSlider">Years until a quantum computer (central estimate):</label>
+    <input id="zSlider" type="range" min="5" max="30" step="1" value="15">
+    <strong id="zLabel">15 yrs (7.5–24.0)</strong>
+    <button id="resetBtn" type="button">Reset data</button>
+  </div>
+</div>
+
+<div id="errorLine" class="error-line"></div>
+
+<div class="grid">
+  <!-- LEFT COLUMN -->
+  <div class="panel">
+    <h2>Top 5 Priority Partners</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Partner</th><th>Risk</th><th>Conf</th><th>Recommended Action</th></tr>
+      </thead>
+      <tbody id="top5Body"></tbody>
+    </table>
+
+    <h2>Ask Next (Highest Uncertainty Reduction)</h2>
+    <table>
+      <thead>
+        <tr><th>Partner</th><th>Evidence</th><th>dU</th><th>Effort</th><th></th></tr>
+      </thead>
+      <tbody id="askNextBody"></tbody>
+    </table>
+  </div>
+
+  <!-- CENTER COLUMN -->
+  <div class="panel">
+    <h2>Supplier Network Map</h2>
+    <svg id="networkSvg" viewBox="0 0 560 560" width="100%" style="max-height:560px; border:1px solid #eee;"></svg>
+    <div class="legend">
+      <span>Rings: Tier 1 (inner), Tier 2 (mid), Tier 3 (outer)</span>
+      <span><i class="swatch" style="background:hsl(120,75%,45%)"></i> Low risk</span>
+      <span><i class="swatch" style="background:hsl(60,75%,45%)"></i> Medium risk</span>
+      <span><i class="swatch" style="background:hsl(0,75%,45%)"></i> High risk</span>
+      <span><i class="swatch" style="background:#999; opacity:0.5; border-style:dashed;"></i> Low confidence (&lt;0.35)</span>
+      <span>Dark outline: selected &amp; direct dependents</span>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="panel">
+    <h2>Selected Partner</h2>
+    <div id="partnerCard">Select a partner from the map or table.</div>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="panel">
+    <h2>What-if Mandate</h2>
+    <div style="margin-bottom:8px;">
+      Tiers:
+      <label><input type="checkbox" class="wi-tier" value="1" checked> 1</label>
+      <label><input type="checkbox" class="wi-tier" value="2"> 2</label>
+      <label><input type="checkbox" class="wi-tier" value="3"> 3</label>
+      &nbsp; Deadline (yrs): <input id="wiDeadline" type="number" value="5" min="0" step="0.5" style="width:55px;">
+      &nbsp; Compliance: <input id="wiCompliance" type="number" value="0.8" min="0" max="1" step="0.1" style="width:55px;">
+      <button id="wiBtn" type="button">Run What-if</button>
+    </div>
+    <div id="wiResult">Click "Run What-if" to simulate a mandate.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Sensitivity Analysis</h2>
+    <div style="margin-bottom:8px;">
+      <button id="sensBtn" type="button">Run Sensitivity</button>
+    </div>
+    <div id="sensResult">Click "Run Sensitivity" to check top-5 stability.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Model Assumptions</h2>
+    <div style="margin-bottom:8px;">
+      <button id="assumpBtn" type="button">Show Assumptions</button>
+    </div>
+    <div id="assumpResult">Click "Show Assumptions" to inspect priors, tau, scenario, and likelihoods.</div>
+  </div>
+</div>
+
+<script>
+const ACTION_TEXT = {
+  request_attestation: "Request signed PQC attestation",
+  questionnaire_only: "Send baseline readiness questionnaire",
+  contract_clause_and_migration_plan: "Add PQC contract clause & migration plan",
+  require_hybrid_by_date: "Require hybrid crypto by target date",
+  monitor: "Monitor periodically"
+};
+
+const LIK_VALUES = {
+  "tls_scan:kem": ["classical", "hybrid"],
+  "tls_scan:sig": ["classical", "pqc"],
+  "attestation:kem": ["classical", "migrating", "pqc"],
+  "attestation:sig": ["classical", "migrating", "pqc"],
+  "questionnaire:kem": ["classical", "migrating", "pqc"],
+  "questionnaire:sig": ["classical", "migrating", "pqc"]
+};
+
+let networkData = null;
+let selectedId = null;
+let lastEvidenceMsg = "";
+
+function scenarioQuery() {
+  const mode = Number(document.getElementById("zSlider").value);
+  const zMin = +(0.5 * mode).toFixed(2);
+  const zMax = +(1.6 * mode).toFixed(2);
+  return `z_min=${zMin}&z_mode=${mode}&z_max=${zMax}`;
+}
+
+function showError(msg) {
+  const el = document.getElementById("errorLine");
+  if (!msg) { el.style.display = "none"; el.textContent = ""; }
+  else { el.style.display = "block"; el.textContent = msg; }
+}
+
+async function apiFetch(url, options) {
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.detail || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function riskColor(risk) {
+  const r = Math.max(0, Math.min(1, Number(risk) || 0));
+  const hue = Math.round((1 - r) * 120);
+  return `hsl(${hue}, 75%, 45%)`;
+}
+
+function renderTop5() {
+  const tbody = document.getElementById("top5Body");
+  const partnerMap = Object.fromEntries(networkData.partners.map(p => [p.id, p]));
+  tbody.innerHTML = networkData.top5.map((pid, idx) => {
+    const a = networkData.assessments[pid];
+    const p = partnerMap[pid] || { name: pid };
+    const sel = pid === selectedId ? "selected-row" : "";
+    const act = ACTION_TEXT[a.recommended_action] || a.recommended_action;
+    return `<tr class="clickable ${sel}" data-pid="${esc(pid)}">
+      <td>${idx + 1}</td>
+      <td>${esc(p.name)}<br><small>${esc(pid)}</small></td>
+      <td>${a.risk.toFixed(2)}</td>
+      <td>${a.confidence.toFixed(2)}</td>
+      <td>${esc(act)}</td>
+    </tr>`;
+  }).join("");
+  tbody.querySelectorAll("tr").forEach(tr => {
+    tr.onclick = () => selectPartner(tr.dataset.pid);
+  });
+}
+
+function renderAskNext(items) {
+  const tbody = document.getElementById("askNextBody");
+  tbody.innerHTML = items.map(item => `<tr>
+    <td>${esc(item.partner_id)}</td>
+    <td>${esc(item.evidence_type)} (${esc(item.target)})</td>
+    <td>${Number(item.uncertainty_reduction).toFixed(4)}</td>
+    <td>${Number(item.effort).toFixed(1)}</td>
+    <td><button type="button" class="ask-add-btn"
+      data-pid="${esc(item.partner_id)}"
+      data-type="${esc(item.evidence_type)}"
+      data-target="${esc(item.target)}">Add evidence</button></td>
+  </tr>`).join("");
+  tbody.querySelectorAll(".ask-add-btn").forEach(btn => {
+    btn.onclick = async () => {
+      await selectPartner(btn.dataset.pid);
+      const typeSel = document.getElementById("evType");
+      const targetSel = document.getElementById("evTarget");
+      if (typeSel && targetSel) {
+        typeSel.value = btn.dataset.type;
+        targetSel.value = btn.dataset.target;
+        updateValueOptions();
+        document.getElementById("evValue").focus();
+      }
+    };
+  });
+}
+
+function renderMap() {
+  const svg = document.getElementById("networkSvg");
+  const cx = 280, cy = 280;
+  const radii = { 1: 85, 2: 165, 3: 240 };
+  const byTier = { 1: [], 2: [], 3: [] };
+  networkData.partners.forEach(p => {
+    (byTier[p.tier] = byTier[p.tier] || []).push(p);
+  });
+
+  const pos = {};
+  [1, 2, 3].forEach(tier => {
+    const list = byTier[tier] || [];
+    const r = radii[tier];
+    list.forEach((p, i) => {
+      const angle = (2 * Math.PI * i) / Math.max(1, list.length) - Math.PI / 2;
+      pos[p.id] = { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle), p };
+    });
+  });
+
+  const depsSet = new Set(selectedId ? (networkData.dependents[selectedId] || []) : []);
+  const radiusByTier = { 1: 12, 2: 9, 3: 7 };
+
+  let html = `<defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#888"></path>
+    </marker>
+    <marker id="arrowHi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#111"></path>
+    </marker>
+  </defs>`;
+
+  // Guide rings
+  [1, 2, 3].forEach(tier => {
+    html += `<circle cx="${cx}" cy="${cy}" r="${radii[tier]}" fill="none" stroke="#ececec" stroke-width="1" />`;
+  });
+
+  // Edges
+  networkData.edges.forEach(e => {
+    const a = pos[e.source], b = pos[e.target];
+    if (!a || !b) return;
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const rb = radiusByTier[b.p.tier] + 3;
+    const x2 = b.x - (dx / dist) * rb;
+    const y2 = b.y - (dy / dist) * rb;
+    const isHi = selectedId && e.source === selectedId && depsSet.has(e.target);
+    const stroke = isHi ? "#111" : "#bbb";
+    const sw = isHi ? "1.6" : "0.8";
+    const marker = isHi ? "url(#arrowHi)" : "url(#arrow)";
+    html += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${stroke}" stroke-width="${sw}" marker-end="${marker}" />`;
+  });
+
+  // Nodes
+  networkData.partners.forEach(p => {
+    const pt = pos[p.id];
+    const a = networkData.assessments[p.id];
+    const r = radiusByTier[p.tier] || 8;
+    const lowConf = a.confidence < 0.35;
+    const isSel = p.id === selectedId;
+    const isDep = depsSet.has(p.id);
+    const stroke = (isSel || isDep) ? "#000" : "#333";
+    const sw = isSel ? "3" : (isDep ? "2.2" : "1");
+    const dash = lowConf ? 'stroke-dasharray="3,2"' : "";
+    const opacity = lowConf ? "0.5" : "1";
+    const fill = riskColor(a.risk);
+    html += `<g class="node" data-pid="${esc(p.id)}" style="cursor:pointer;">
+      <circle cx="${pt.x.toFixed(1)}" cy="${pt.y.toFixed(1)}" r="${r}" fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-width="${sw}" ${dash}>
+        <title>${esc(p.name)} (${esc(p.id)}) | Tier ${p.tier} | Risk ${a.risk.toFixed(2)} | Conf ${a.confidence.toFixed(2)}</title>
+      </circle>
+      <text x="${pt.x.toFixed(1)}" y="${(pt.y + r + 9).toFixed(1)}" text-anchor="middle" font-size="8" fill="#333">${esc(p.id)}</text>
+    </g>`;
+  });
+
+  svg.innerHTML = html;
+  svg.querySelectorAll("g.node").forEach(g => {
+    g.onclick = () => selectPartner(g.dataset.pid);
+  });
+}
+
+function probBarHtml(label, probs) {
+  const v = (probs.vulnerable * 100).toFixed(0);
+  const t = (probs.transitioning * 100).toFixed(0);
+  const r = (probs.ready * 100).toFixed(0);
+  return `<div class="prob-row">
+    <div class="prob-label"><strong>${esc(label)}:</strong> vulnerable ${v}%, transitioning ${t}%, ready ${r}%</div>
+    <div class="prob-bar">
+      <div class="seg-vuln" style="width:${v}%"></div>
+      <div class="seg-trans" style="width:${t}%"></div>
+      <div class="seg-ready" style="width:${r}%"></div>
+    </div>
+  </div>`;
+}
+
+function updateValueOptions() {
+  const type = document.getElementById("evType").value;
+  const target = document.getElementById("evTarget").value;
+  const sel = document.getElementById("evValue");
+  const opts = LIK_VALUES[`${type}:${target}`] || [];
+  sel.innerHTML = opts.map(v => `<option value="${v}">${v}</option>`).join("");
+}
+
+function renderPartnerCard(detail) {
+  const card = document.getElementById("partnerCard");
+  const p = detail.partner;
+  const a = detail.assessment;
+
+  const depsHtml = detail.dependents.length
+    ? detail.dependents.map(d => {
+        const cls = d.status === "needs_change" ? "tag-needs" : (d.status === "compatible" ? "tag-compat" : "");
+        return `<li>${esc(d.name || d.partner_id)} (${esc(d.partner_id)}): <span class="tag ${cls}">${esc(d.status)}</span> (p_vuln ${d.p_vulnerable})</li>`;
+      }).join("")
+    : "<li>None</li>";
+
+  const evHtml = detail.evidence.length
+    ? detail.evidence.map(e => `<li>${esc(e.type)} / ${esc(e.target)} = <strong>${esc(e.value)}</strong> (rel ${e.reliability}, age ${e.age_years}y)</li>`).join("")
+    : "<li>No evidence recorded yet</li>";
+
+  const missHtml = a.missing_evidence.length
+    ? a.missing_evidence.map(m => `<span class="tag">${esc(m)}</span>`).join(" ")
+    : "None";
+
+  const explHtml = a.explanation.map(line => `<li>${esc(line)}</li>`).join("");
+
+  card.innerHTML = `
+    <div><strong>${esc(p.name)}</strong> (${esc(p.id)}) &middot; Tier ${p.tier} &middot; Migration ${p.migration_time_years}y</div>
+    <div style="margin:6px 0;">
+      Risk: <strong>${a.risk.toFixed(3)}</strong> &nbsp;|&nbsp;
+      Propagated risk: <strong>${a.propagated_risk.toFixed(3)}</strong> &nbsp;|&nbsp;
+      Confidence: <strong>${a.confidence.toFixed(3)}</strong>
+    </div>
+    <div>Recommended: <em>${esc(ACTION_TEXT[a.recommended_action] || a.recommended_action)}</em></div>
+
+    <h3>Readiness Probabilities</h3>
+    ${probBarHtml("Key exchange (KEM)", a.probs.kem)}
+    ${probBarHtml("Signatures (SIG)", a.probs.sig)}
+
+    <h3>Explanation</h3>
+    <ul class="compact">${explHtml}</ul>
+
+    <h3>Missing Evidence</h3>
+    <div>${missHtml}</div>
+
+    <h3>Recorded Evidence</h3>
+    <ul class="compact">${evHtml}</ul>
+
+    <h3>Depends on this partner</h3>
+    <ul class="compact">${depsHtml}</ul>
+
+    <h3>Add Evidence</h3>
+    <form id="evForm" class="form-grid">
+      <label for="evType">Type</label>
+      <select id="evType">
+        <option value="attestation">attestation</option>
+        <option value="questionnaire">questionnaire</option>
+        <option value="tls_scan">tls_scan</option>
+      </select>
+      <label for="evTarget">Target</label>
+      <select id="evTarget">
+        <option value="kem">kem</option>
+        <option value="sig">sig</option>
+      </select>
+      <label for="evValue">Value</label>
+      <select id="evValue"></select>
+      <label for="evRel">Reliability</label>
+      <input id="evRel" type="number" min="0" max="1" step="0.1" value="0.8">
+      <span></span>
+      <button type="submit">Submit evidence</button>
+    </form>
+    <div id="evStatus" class="status-msg"></div>
+  `;
+
+  document.getElementById("evType").onchange = updateValueOptions;
+  document.getElementById("evTarget").onchange = updateValueOptions;
+  updateValueOptions();
+
+  if (lastEvidenceMsg) {
+    const st = document.getElementById("evStatus");
+    st.textContent = lastEvidenceMsg;
+    st.style.display = "block";
+  }
+
+  document.getElementById("evForm").onsubmit = async (evt) => {
+    evt.preventDefault();
+    showError("");
+    try {
+      const payload = {
+        partner_id: p.id,
+        type: document.getElementById("evType").value,
+        target: document.getElementById("evTarget").value,
+        value: document.getElementById("evValue").value,
+        reliability: Number(document.getElementById("evRel").value),
+        age_years: 0
+      };
+      const res = await apiFetch(`/api/evidence?${scenarioQuery()}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      lastEvidenceMsg = `confidence ${res.before.confidence.toFixed(2)} -> ${res.after.confidence.toFixed(2)}, risk ${res.before.risk.toFixed(2)} -> ${res.after.risk.toFixed(2)}`;
+      await refreshAll();
+    } catch (err) {
+      showError(err.message);
+    }
+  };
+}
+
+async function selectPartner(pid) {
+  if (!pid) return;
+  if (pid !== selectedId) lastEvidenceMsg = "";
+  selectedId = pid;
+  renderTop5();
+  renderMap();
+  try {
+    const detail = await apiFetch(`/api/partner/${encodeURIComponent(pid)}?${scenarioQuery()}`);
+    renderPartnerCard(detail);
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
+async function refreshAll() {
+  showError("");
+  try {
+    const q = scenarioQuery();
+    const [netRes, askRes] = await Promise.all([
+      apiFetch(`/api/network?${q}`),
+      apiFetch(`/api/ask-next?${q}`)
+    ]);
+    networkData = netRes;
+    if (!selectedId || !networkData.assessments[selectedId]) {
+      selectedId = networkData.top5[0] || networkData.partners[0]?.id || null;
+    }
+    renderTop5();
+    renderAskNext(askRes);
+    renderMap();
+    if (selectedId) {
+      const detail = await apiFetch(`/api/partner/${encodeURIComponent(selectedId)}?${q}`);
+      renderPartnerCard(detail);
+    }
+  } catch (err) {
+    showError(err.message);
+  }
+}
+
+document.getElementById("zSlider").oninput = () => {
+  const mode = Number(document.getElementById("zSlider").value);
+  document.getElementById("zLabel").textContent = `${mode} yrs (${(0.5 * mode).toFixed(1)}–${(1.6 * mode).toFixed(1)})`;
+};
+document.getElementById("zSlider").onchange = refreshAll;
+
+document.getElementById("resetBtn").onclick = async () => {
+  showError("");
+  lastEvidenceMsg = "";
+  try {
+    await apiFetch("/api/reset", { method: "POST" });
+    await refreshAll();
+  } catch (err) {
+    showError(err.message);
+  }
+};
+
+document.getElementById("wiBtn").onclick = async () => {
+  showError("");
+  const tiers = [...document.querySelectorAll(".wi-tier:checked")].map(el => Number(el.value));
+  const deadline_years = Number(document.getElementById("wiDeadline").value);
+  const compliance = Number(document.getElementById("wiCompliance").value);
+  try {
+    const d = await apiFetch(`/api/what-if?${scenarioQuery()}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tiers, deadline_years, compliance })
+    });
+    const breakKeys = Object.keys(d.breaks || {});
+    const breakList = breakKeys.length
+      ? breakKeys.map(k => `<li>${esc(k)} (affected by ${esc(d.breaks[k].join(", "))})</li>`).join("")
+      : "<li>None</li>";
+    document.getElementById("wiResult").innerHTML = `
+      <div>Total risk: <strong>${d.total_risk_before}</strong> &rarr; <strong>${d.total_risk_after}</strong>
+      (residual share: <strong>${(d.residual_exposure_share * 100).toFixed(1)}%</strong>)</div>
+      <div>Newly compliant (${d.newly_compliant.length}): ${esc(d.newly_compliant.join(", ") || "None")}</div>
+      <div>Cannot meet deadline (${d.cannot_meet_deadline.length}): ${esc(d.cannot_meet_deadline.join(", ") || "None")}</div>
+      <div>Partners that would break (${breakKeys.length}):<ul class="compact">${breakList}</ul></div>
+    `;
+  } catch (err) {
+    showError(err.message);
+  }
+};
+
+document.getElementById("sensBtn").onclick = async () => {
+  showError("");
+  try {
+    const d = await apiFetch(`/api/sensitivity?${scenarioQuery()}`);
+    const rows = (d.baseline_top_k || []).map(pid =>
+      `<li>${esc(pid)}: <strong>${((d.stability[pid] || 0) * 100).toFixed(0)}%</strong></li>`
+    ).join("");
+    document.getElementById("sensResult").innerHTML = `
+      <div>Overall top-5 overlap: <strong>${(d.top_k_overlap * 100).toFixed(1)}%</strong></div>
+      <ul class="compact">${rows}</ul>
+    `;
+  } catch (err) {
+    showError(err.message);
+  }
+};
+
+document.getElementById("assumpBtn").onclick = async () => {
+  showError("");
+  try {
+    const d = await apiFetch(`/api/assumptions?${scenarioQuery()}`);
+    const priorRows = Object.entries(d.priors_by_tier).map(([tier, p]) =>
+      `<tr><td>Tier ${esc(tier)}</td><td>${p.vulnerable}</td><td>${p.transitioning}</td><td>${p.ready}</td></tr>`
+    ).join("");
+    const likRows = Object.entries(d.likelihoods).flatMap(([k, vals]) =>
+      Object.entries(vals).map(([val, p]) =>
+        `<tr><td>${esc(k)}</td><td>${esc(val)}</td><td>${p.vulnerable}</td><td>${p.transitioning}</td><td>${p.ready}</td></tr>`
+      )
+    ).join("");
+    document.getElementById("assumpResult").innerHTML = `
+      <div><em>${esc(d.note)}</em></div>
+      <div style="margin:4px 0;">tau = <strong>${d.tau}</strong>, scenario z = <strong>[${d.quantum_years_triangular_min_mode_max.join(", ")}]</strong></div>
+      <table><thead><tr><th>Tier</th><th>Vuln</th><th>Trans</th><th>Ready</th></tr></thead><tbody>${priorRows}</tbody></table>
+      <table><thead><tr><th>Evidence</th><th>Value</th><th>Vuln</th><th>Trans</th><th>Ready</th></tr></thead><tbody>${likRows}</tbody></table>
+    `;
+  } catch (err) {
+    showError(err.message);
+  }
+};
+
+refreshAll();
+</script>
+</body>
+</html>

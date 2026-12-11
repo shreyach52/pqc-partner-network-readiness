@@ -1,28 +1,19 @@
-# PQC Partner-Network Readiness
+# PQC Partner-Network Readiness Prototype
 
-Quantum-readiness assessment, ranking and visualisation for a supplier network with incomplete evidence.
+Plain web prototype over the existing synthetic quantum-readiness engine (`engine/`).
+All data is synthetic and model assumptions are expert judgement.
 
-## Project structure
-
-- `engine/` — Role A: stateless readiness engine, service layer (configuration, JSON serialisation, assumptions and what-if analysis), data loader, synthetic test world and tests.
-- `docs/` — project plan, engine API documentation, formula slide and Q&A preparation.
-- See `docs/engine_api.md` for the engine integration contract.
-
-## Engine workflow
-
-Evidence → Probabilities → Risk Assessment → Downstream Impact → Ask Next → Sensitivity Analysis.
-
-## Running tests
+## Run
 
 ```bash
-cd engine
-python -m pytest -q
+pip install -r requirements.txt
+uvicorn app.main:app --port 8000
 ```
 
-## Entry point
+Open http://localhost:8000 in a browser.
 
-```python
-engine.run(net, evidence, cfg)
+## Test
+
+```bash
+pytest test_api.py
 ```
-
-All project data is synthetic and intended for testing and demonstration.
